@@ -4,25 +4,25 @@
 
 #pragma region gameInformation
 
-std::string g_WindowTitle{ "DAExx LastName FirstName - Project name" };
-float g_WindowWidth{ 800.f };
-float g_WindowHeight{ 600.f };
+std::string g_WindowTitle{ "DAExx LastName FirstName - Enclose Horse" };
+float g_WindowWidth{ 1800.f };
+float g_WindowHeight{ 1600.f };
 
 #pragma endregion gameInformation
 
 #pragma region myStructs
 struct Sprite {
 	utils::Texture texture;
-	Point2f position;
 	int frames;
 	int cols;
-	float frameTime{0.2f};
-	float currentTime;
 	Rectf sourceRect;
+	Rectf destRect;
 };
 #pragma endregion
 
 #pragma region myVariables
+const float g_FrameTime{0.5f};
+float g_CurrentTime{};
 const int g_TextureCols{ 32 };
 const int g_TextureRows{ 4 };
 const int g_GridArrSize{20*20};
@@ -31,7 +31,8 @@ utils::Texture g_DefaultThemeTexture{};
 Sprite g_GridArr[g_GridArrSize]{};
 const Point2f g_CenterPos{g_WindowWidth/2,g_WindowHeight/2};
 const float g_GridWidth{ g_WindowWidth / 1.5f };
-float g_BlockWidth{};
+float g_TextureBlockWidth{};
+float g_TextureBlockHeight{};
 const Rectf g_MainGridRect
 { 
 	g_CenterPos.x - g_GridWidth / 2, 
@@ -57,6 +58,7 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 #pragma endregion inputHandling
 
 #pragma region myFunctionDeclarations
+int RandomNumber (int min, int max);
 void InitSprites();
 void DeleteSprites();
 void UploadTexture(std::string& path, utils::Texture& texture);
@@ -66,4 +68,6 @@ int GetRow(int index, int numCols);
 int GetCol(int index, int numCols);
 void InitGridArr();
 void DrawGrid();
+void UpdateFrame();
+void DrawHorse();
 #pragma endregion
