@@ -13,10 +13,27 @@ float g_WindowHeight{ 1600.f };
 #pragma region myStructs
 struct Sprite {
 	utils::Texture texture;
-	int frames;
-	int cols;
-	Rectf sourceRect;
 	Rectf destRect;
+	Rectf sourceRect;
+	bool hasCollision{ false };
+};
+
+enum class Blocks {
+	emptyGrass,
+	grass,
+	emptyWater,
+	waveWater,
+	leftWave,
+	secondLeftWave,
+	topMidWave,
+	secondTopMidWave,
+	bottomWave,
+	topLeftWave,
+	bottomLeftWave,
+	topWave,
+	bottomMidWave,
+	leftMidWave,
+	centerWave
 };
 #pragma endregion
 
@@ -31,15 +48,20 @@ utils::Texture g_DefaultThemeTexture{};
 Sprite g_GridArr[g_GridArrSize]{};
 const Point2f g_CenterPos{g_WindowWidth/2,g_WindowHeight/2};
 const float g_GridWidth{ g_WindowWidth / 1.5f };
+const float g_GridHeight{ g_WindowHeight / 1.5f };
 float g_TextureBlockWidth{};
 float g_TextureBlockHeight{};
 const Rectf g_MainGridRect
 { 
 	g_CenterPos.x - g_GridWidth / 2, 
-	g_CenterPos.y - g_GridWidth / 2,
+	g_CenterPos.y - g_GridHeight / 2,
 	g_GridWidth, 
-	g_GridWidth 
+	g_GridHeight
 };
+const Color4f g_BorderColor{ 1.f, 1.f, 1.f, 0.1f };
+int g_HorseInitialCol{27};
+Rectf g_HorseSourceRect{};
+bool g_IsHorseClosed{false};
 #pragma endregion
 
 #pragma region gameFunctions
@@ -70,4 +92,7 @@ void InitGridArr();
 void DrawGrid();
 void UpdateFrame();
 void DrawHorse();
+void AddBlock(Blocks colSrc, int rowSrc, int index);
+
+void AnimateHorse();
 #pragma endregion
