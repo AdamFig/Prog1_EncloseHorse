@@ -65,6 +65,7 @@ Rectf g_HorseSourceRect{};
 bool g_IsHorseClosed{false};
 bool g_Path[20 * 20]{};
 bool g_IsPathFound{ false };
+Point2f g_WallsPosition[20]{};
 #pragma endregion
 
 #pragma region gameFunctions
@@ -96,9 +97,9 @@ void DrawGrid();
 void UpdateFrame();
 void DrawHorse();
 void AddBlock(Blocks colSrc, int rowSrc, int index);
-void AddDoor(float mouseX, float mouseY);
+void AddWall(float mouseX, float mouseY);
 void AnimateHorse();
 bool IsMouseInRect(Rectf rect, Point2f mousePos);
 void Dfs(int index);
-void AssignHay();
+void DrawHay();
 #pragma endregion

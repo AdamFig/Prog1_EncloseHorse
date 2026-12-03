@@ -34,8 +34,14 @@ void Draw()
 	
 	ClearBackground(0.13f, 0.42f, 0.24f); // Clear the background with a default color
 	DrawGrid();
+	if (!g_IsPathFound) {
+		DrawHay();
+	}
 	DrawRect(g_MainGridRect);
+	
 	DrawHorse();
+
+	
 }
 
 // Handle gameplay, movement and collisions here.
@@ -84,7 +90,11 @@ void OnMouseDownEvent(const SDL_MouseButtonEvent& e)
 void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 {
 	if (e.button == SDL_BUTTON_LEFT) {
-		AddDoor(e.x, e.y);
+		for (int i{ 0 };i < 20 * 20;++i) {
+			g_Path[i] = false;
+		}
+
+		AddWall(e.x, e.y);
 		g_IsPathFound = false;
 		Dfs(GetIndex(10, 10, g_Cols));
 		
@@ -190,9 +200,7 @@ void InitGridArr()
 
 void DrawGrid()
 {
-	if (!g_IsPathFound) {
-		AssignHay();
-	}
+	
 	for (int i{ 0 };i < g_GridArrSize;++i) {
 		DrawTexture(g_GridArr[i].texture, g_GridArr[i].destRect, g_GridArr[i].sourceRect);
 		SetColor(g_BorderColor);
@@ -315,7 +323,7 @@ void AnimateHorse()
 	
 }
 
-void AddDoor(float mouseX, float mouseY)
+void AddWall(float mouseX, float mouseY)
 {
 	const Rectf wallSourceRect{
 		g_TextureBlockWidth * 20,
@@ -341,7 +349,7 @@ void AddDoor(float mouseX, float mouseY)
 			}
 			Rectf destRect{ g_GridArr[i].destRect };
 
-		
+			
 
 
 			bool hasWall{ !g_GridArr[i].hasWall };
@@ -407,7 +415,7 @@ void Dfs(int index)
 	
 }
 
-void AssignHay()
+void DrawHay()
 {
 	const Rectf haySourceRect{
 		g_TextureBlockWidth * 26,
@@ -419,13 +427,11 @@ void AssignHay()
 
 	for (int i{ 0 };i < g_GridArrSize;++i) {
 		if (g_Path[i]) {
-			g_GridArr[i].sourceRect = haySourceRect;
+			DrawTexture(g_DefaultThemeTexture, g_GridArr[i].destRect, haySourceRect);
 		}
 	}
 
-	for (int i{ 0 };i < 20 * 20;++i) {
-		g_Path[i] = false;
-	}
+	
 }
 
 #pragma endregion
