@@ -19,6 +19,14 @@ struct Sprite {
 	bool hasWall{ false };
 };
 
+struct Wall {
+	int gridArrIndex{-1};
+	int frames{15};
+	const int maxFrames{20};
+	float time{};
+	float frameTime{0.05f};
+};
+
 enum class Blocks {
 	emptyGrass,
 	grass,
@@ -63,9 +71,10 @@ const Color4f g_BorderColor{ 1.f, 1.f, 1.f, 0.1f };
 int g_HorseInitialCol{27};
 Rectf g_HorseSourceRect{};
 bool g_IsHorseClosed{false};
-bool g_Path[20 * 20]{};
+bool g_Path[g_GridArrSize]{};
 bool g_IsPathFound{ false };
-Point2f g_WallsPosition[20]{};
+const int g_WallArrSize{20};
+Wall g_WallsArr[g_WallArrSize]{};
 #pragma endregion
 
 #pragma region gameFunctions
@@ -94,7 +103,7 @@ int GetRow(int index, int numCols);
 int GetCol(int index, int numCols);
 void InitGridArr();
 void DrawGrid();
-void UpdateFrame();
+void UpdateFrame(float elapsedSec);
 void DrawHorse();
 void AddBlock(Blocks colSrc, int rowSrc, int index);
 void AddWall(float mouseX, float mouseY);
@@ -102,4 +111,6 @@ void AnimateHorse();
 bool IsMouseInRect(Rectf rect, Point2f mousePos);
 void Dfs(int index);
 void DrawHay();
+void AnimateWalls(float elapsedSec);
+void DrawWalls();
 #pragma endregion
