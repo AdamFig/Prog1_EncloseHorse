@@ -22,6 +22,8 @@ void Start()
 		horseWidth,
 		horseHeight
 	};
+	
+
 	InitGridArr();
 	AddBlock(Blocks::bottomLeftWave, 0, GetIndex(10,5,g_Cols));
 }
@@ -30,7 +32,7 @@ void Start()
 void Draw()
 {
 	
-	ClearBackground(); // Clear the background with a default color
+	ClearBackground(0.13f, 0.42f, 0.24f); // Clear the background with a default color
 	DrawGrid();
 	DrawRect(g_MainGridRect);
 	DrawHorse();
@@ -81,6 +83,14 @@ void OnMouseDownEvent(const SDL_MouseButtonEvent& e)
 // Called once when a mouse button is released.
 void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 {
+	if (e.button == SDL_BUTTON_LEFT) {
+		AddDoor(e.x, e.y);
+		g_IsPathFound = false;
+		Dfs(GetIndex(10, 10, g_Cols));
+		
+		
+
+	}
 }
 
 
@@ -180,7 +190,9 @@ void InitGridArr()
 
 void DrawGrid()
 {
-
+	if (!g_IsPathFound) {
+		AssignHay();
+	}
 	for (int i{ 0 };i < g_GridArrSize;++i) {
 		DrawTexture(g_GridArr[i].texture, g_GridArr[i].destRect, g_GridArr[i].sourceRect);
 		SetColor(g_BorderColor);
@@ -194,6 +206,11 @@ void UpdateFrame()
 	{
 		for (int i{ 0 };i < g_GridArrSize;++i)
 		{
+
+			if (g_GridArr[i].hasWall) {
+				continue;
+			}
+
 			if (g_GridArr[i].sourceRect.top == 0.f)
 			{
 				g_GridArr[i].sourceRect.top = g_TextureBlockHeight;
@@ -202,6 +219,7 @@ void UpdateFrame()
 			{
 				g_GridArr[i].sourceRect.top = 0.f;
 			}
+
 		}
 		AnimateHorse();
 		g_CurrentTime = 0.f;
@@ -267,8 +285,6 @@ void AddBlock(Blocks colSrc, int rowSrc, int index)
 		g_TextureBlockHeight
 	};
 
-
-
 	Rectf destRect{ g_GridArr[index].destRect };
 
 
@@ -285,10 +301,10 @@ void AddBlock(Blocks colSrc, int rowSrc, int index)
 
 
 
+
+
 void AnimateHorse()
 {
-	
-	
 	const float maxX{ g_TextureBlockWidth * (g_HorseInitialCol+1)};
 	if (g_HorseSourceRect.left < maxX) {
 		g_HorseSourceRect.left += g_HorseSourceRect.width;
@@ -298,4 +314,118 @@ void AnimateHorse()
 	}
 	
 }
+
+void AddDoor(float mouseX, float mouseY)
+{
+	const Rectf wallSourceRect{
+		g_TextureBlockWidth * 20,
+		g_DefaultThemeTexture.height/2,
+		g_TextureBlockWidth,
+		g_TextureBlockHeight*1.5f
+	};
+
+	const Rectf defaultGrassSourceRect{
+		0,
+		0,
+		g_TextureBlockWidth,
+		g_TextureBlockHeight
+	};
+
+
+	for (int i{ 0 };i < g_GridArrSize;++i) {
+		if (IsMouseInRect(g_GridArr[i].destRect, Point2f{ mouseX, mouseY })) {
+			
+
+			if (g_GridArr[i].hasBlock) {
+				break;
+			}
+			Rectf destRect{ g_GridArr[i].destRect };
+
+		
+
+
+			bool hasWall{ !g_GridArr[i].hasWall };
+			g_GridArr[i].hasWall = hasWall;
+
+			if (hasWall) {
+				destRect.top -= g_TextureBlockHeight;
+				destRect.height += g_TextureBlockHeight;
+				g_GridArr[i].sourceRect = wallSourceRect;
+			}
+			else {
+				destRect.top += g_TextureBlockHeight;
+				destRect.height -= g_TextureBlockHeight;
+				g_GridArr[i].sourceRect = defaultGrassSourceRect;
+			}
+			g_GridArr[i].destRect = destRect;
+
+			break;
+		}
+	}
+
+	
+}
+
+
+bool IsMouseInRect(Rectf rect, Point2f mousePos)
+{
+	const bool isInX{ mousePos.x > rect.left && mousePos.x < rect.left + rect.width };
+	const bool isInY{ mousePos.y > rect.top && mousePos.y < rect.top + rect.height };
+	if (isInX && isInY) {
+		return true;
+	}
+	return false;
+}
+
+void Dfs(int index)
+{
+	const Sprite block{ g_GridArr[index] };
+	const int col{GetCol(index,g_Cols)};
+	const int row{ GetRow(index,g_Cols) };
+	
+
+	if (g_Path[index]) {
+		return;
+	}
+
+
+	
+	if (block.hasWall || block.hasBlock) {
+		return;
+	}
+	if (col >= g_Cols || row >= g_Cols || col<=0 || row<=0) {
+		g_IsPathFound = true;
+		return;
+	};
+	g_Path[index] = true;
+
+	Dfs(GetIndex(row,col-1,g_Cols));
+	Dfs(GetIndex(row + 1, col, g_Cols));
+	Dfs(GetIndex(row - 1, col, g_Cols));
+	Dfs(GetIndex(row, col + 1, g_Cols));
+
+	
+}
+
+void AssignHay()
+{
+	const Rectf haySourceRect{
+		g_TextureBlockWidth * 26,
+		0,
+		g_TextureBlockWidth,
+		g_TextureBlockHeight
+	};
+
+
+	for (int i{ 0 };i < g_GridArrSize;++i) {
+		if (g_Path[i]) {
+			g_GridArr[i].sourceRect = haySourceRect;
+		}
+	}
+
+	for (int i{ 0 };i < 20 * 20;++i) {
+		g_Path[i] = false;
+	}
+}
+
 #pragma endregion

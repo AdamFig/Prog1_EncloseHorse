@@ -5,8 +5,8 @@
 #pragma region gameInformation
 
 std::string g_WindowTitle{ "DAExx LastName FirstName - Enclose Horse" };
-float g_WindowWidth{ 1800.f };
-float g_WindowHeight{ 1600.f };
+float g_WindowWidth{ 1000.f };
+float g_WindowHeight{ 800.f };
 
 #pragma endregion gameInformation
 
@@ -15,7 +15,8 @@ struct Sprite {
 	utils::Texture texture;
 	Rectf destRect;
 	Rectf sourceRect;
-	bool hasCollision{ false };
+	bool hasBlock{ false };
+	bool hasWall{ false };
 };
 
 enum class Blocks {
@@ -62,6 +63,8 @@ const Color4f g_BorderColor{ 1.f, 1.f, 1.f, 0.1f };
 int g_HorseInitialCol{27};
 Rectf g_HorseSourceRect{};
 bool g_IsHorseClosed{false};
+bool g_Path[20 * 20]{};
+bool g_IsPathFound{ false };
 #pragma endregion
 
 #pragma region gameFunctions
@@ -93,6 +96,9 @@ void DrawGrid();
 void UpdateFrame();
 void DrawHorse();
 void AddBlock(Blocks colSrc, int rowSrc, int index);
-
+void AddDoor(float mouseX, float mouseY);
 void AnimateHorse();
+bool IsMouseInRect(Rectf rect, Point2f mousePos);
+void Dfs(int index);
+void AssignHay();
 #pragma endregion
