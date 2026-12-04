@@ -4,14 +4,14 @@
 
 #pragma region gameInformation
 
-std::string g_WindowTitle{ "DAExx LastName FirstName - Enclose Horse" };
-float g_WindowWidth{ 1000.f };
-float g_WindowHeight{ 800.f };
+std::string g_WindowTitle{ "DAE11 Volodymyr Kucherenko, Adam Figlewicz - Enclose Horse" };
+float g_WindowWidth{ 1500.f };
+float g_WindowHeight{ 1500.f };
 
 #pragma endregion gameInformation
 
 #pragma region myStructs
-struct Sprite {
+struct Tile {
 	utils::Texture texture;
 	Rectf destRect;
 	Rectf sourceRect;
@@ -27,40 +27,53 @@ struct Wall {
 	float frameTime{0.05f};
 };
 
+struct Hay
+{
+	// int
+};
+
 enum class Blocks {
-	emptyGrass,
+	ground,
 	grass,
-	emptyWater,
-	waveWater,
-	leftWave,
-	secondLeftWave,
-	topMidWave,
-	secondTopMidWave,
-	bottomWave,
-	topLeftWave,
-	bottomLeftWave,
-	topWave,
-	bottomMidWave,
-	leftMidWave,
-	centerWave
+	flowers,
+	hay,
+	water,
+	waves,
+	leftWater,
+	rightWater,
+	topWater,
+	bottomWater,
+	blCornerWater,
+	brCornerWater,
+	tlCornerWater,
+	trCornerWater,
+	topEndWater,
+	bottomEndWater,
+	leftEndWater,
+	rightEndWater,
+	singleWater
 };
 #pragma endregion
 
 #pragma region myVariables
+const int g_Rows{20};
+const int g_Cols{20};
+Tile** g_pGrid{nullptr};
+
+
 const float g_FrameTime{0.5f};
 float g_CurrentTime{};
 const int g_TextureCols{ 32 };
 const int g_TextureRows{ 4 };
 const int g_GridArrSize{20*20};
-const int g_Cols{20};
 utils::Texture g_DefaultThemeTexture{};
-Sprite g_GridArr[g_GridArrSize]{};
+Tile g_GridArr[g_GridArrSize]{};
 const Point2f g_CenterPos{g_WindowWidth/2,g_WindowHeight/2};
 const float g_GridWidth{ g_WindowWidth / 1.5f };
 const float g_GridHeight{ g_WindowHeight / 1.5f };
 float g_TextureBlockWidth{};
 float g_TextureBlockHeight{};
-const Rectf g_MainGridRect
+const Rectf g_GridBorder
 { 
 	g_CenterPos.x - g_GridWidth / 2, 
 	g_CenterPos.y - g_GridHeight / 2,
@@ -69,11 +82,13 @@ const Rectf g_MainGridRect
 };
 const Color4f g_BorderColor{ 1.f, 1.f, 1.f, 0.1f };
 int g_HorseInitialCol{27};
+int g_HappyHorseInitialCol{23};
 Rectf g_HorseSourceRect{};
+Rectf g_HappyHorseSourceRect{};
 bool g_IsHorseClosed{false};
 bool g_Path[g_GridArrSize]{};
 bool g_IsPathFound{ false };
-const int g_WallArrSize{20};
+const int g_WallArrSize{20}; // Amount of walls
 Wall g_WallsArr[g_WallArrSize]{};
 #pragma endregion
 
@@ -94,8 +109,8 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 
 #pragma region myFunctionDeclarations
 int RandomNumber (int min, int max);
-void InitSprites();
-void DeleteSprites();
+void InitTiles();
+void Deletions();
 void UploadTexture(std::string& path, utils::Texture& texture);
 void DrawEmptyBlockTexture(utils::Texture texture, Point2f position);
 int GetIndex(int rowIdx, int colIdx, int nrCols);
@@ -105,7 +120,7 @@ void InitGridArr();
 void DrawGrid();
 void UpdateFrame(float elapsedSec);
 void DrawHorse();
-void AddBlock(Blocks colSrc, int rowSrc, int index);
+void AddBlock(Blocks colSrc, int rowSrc, int index, bool isWalkable);
 void AddWall(float mouseX, float mouseY);
 void AnimateHorse();
 bool IsMouseInRect(Rectf rect, Point2f mousePos);
