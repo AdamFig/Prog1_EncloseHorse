@@ -27,11 +27,13 @@ struct Wall {
 	float frameTime{0.05f};
 };
 
-struct Hay
-{
-	// int
+struct Hay {  // TODO: Refine this struct and check if everything is needed for hay
+	int gridArrIndex{-1};
+	int frames{15};
+	const int maxFrames{20};
+	float time{};
+	float frameTime{0.05f};
 };
-
 enum class Blocks {
 	ground,
 	grass,
@@ -90,6 +92,7 @@ bool g_Path[g_GridArrSize]{};
 bool g_IsPathFound{ false };
 const int g_WallArrSize{20}; // Amount of walls
 Wall g_WallsArr[g_WallArrSize]{};
+// Hay g_HayArr[]{};  TODO: Make the hay array dynamic
 #pragma endregion
 
 #pragma region gameFunctions
@@ -112,6 +115,7 @@ int RandomNumber (int min, int max);
 void InitTiles();
 void Deletions();
 void UploadTexture(std::string& path, utils::Texture& texture);
+Rectf GetBlockSourceRect(Blocks blockType);
 void DrawEmptyBlockTexture(utils::Texture texture, Point2f position);
 int GetIndex(int rowIdx, int colIdx, int nrCols);
 int GetRow(int index, int numCols);
@@ -127,5 +131,6 @@ bool IsMouseInRect(Rectf rect, Point2f mousePos);
 void Dfs(int index);
 void DrawHay();
 void AnimateWalls(float elapsedSec);
+void AnimateHay(float elapsedSec);
 void DrawWalls();
 #pragma endregion
