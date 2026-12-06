@@ -57,6 +57,29 @@ enum class Blocks {
 };
 #pragma endregion
 
+namespace BlockCodes // TODO: check if this naming is ok or if it still has to use the g_, and how to make it so we don't need to use g_ prefix.
+{
+	const Blocks gr = Blocks::ground;
+	const Blocks gs = Blocks::grass;
+	const Blocks fl = Blocks::flowers;
+	const Blocks ha = Blocks::hay;
+	const Blocks wt = Blocks::water;
+	const Blocks wv = Blocks::waves;
+	const Blocks lw = Blocks::leftWater;
+	const Blocks rw = Blocks::rightWater;
+	const Blocks tw = Blocks::topWater;
+	const Blocks bw = Blocks::bottomWater;
+	const Blocks bl = Blocks::blCornerWater;
+	const Blocks br = Blocks::brCornerWater;
+	const Blocks tl = Blocks::tlCornerWater;
+	const Blocks tr = Blocks::trCornerWater;
+	const Blocks te = Blocks::topEndWater;
+	const Blocks be = Blocks::bottomEndWater;
+	const Blocks le = Blocks::leftEndWater;
+	const Blocks re = Blocks::rightEndWater;
+	const Blocks sw = Blocks::singleWater;
+}
+
 #pragma region myVariables
 const int g_Rows{20};
 const int g_Cols{20};
@@ -92,7 +115,7 @@ bool g_Path[g_GridArrSize]{};
 bool g_IsPathFound{ false };
 const int g_WallArrSize{20}; // Amount of walls
 Wall g_WallsArr[g_WallArrSize]{};
-// Hay g_HayArr[]{};  TODO: Make the hay array dynamic
+Hay g_HayArr[]{};  // TODO: Make the hay array dynamic
 #pragma endregion
 
 #pragma region gameFunctions
@@ -112,8 +135,12 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 
 #pragma region myFunctionDeclarations
 int RandomNumber (int min, int max);
-void InitTiles();
+void InitSpritesheet();
 void Deletions();
+void ClearGridArray();
+void GenerateLevel1();
+void GenerateLevel2();
+void LoadLevel(int level);
 void UploadTexture(std::string& path, utils::Texture& texture);
 Rectf GetBlockSourceRect(Blocks blockType);
 void DrawEmptyBlockTexture(utils::Texture texture, Point2f position);
@@ -133,4 +160,5 @@ void DrawHay();
 void AnimateWalls(float elapsedSec);
 void AnimateHay(float elapsedSec);
 void DrawWalls();
+
 #pragma endregion

@@ -1,13 +1,14 @@
 #include "game.h"
 #include <iostream>
 using namespace utils;
+using namespace BlockCodes;
 
 #pragma region gameFunctions
 
 // Load textures and initialize other resources here.
 void Start()
 {
-	InitTiles();
+	InitSpritesheet();
 	g_TextureBlockWidth = g_DefaultThemeTexture.width / g_TextureCols;
 	g_TextureBlockHeight = g_DefaultThemeTexture.height / g_TextureRows;
 
@@ -108,7 +109,7 @@ int RandomNumber (const int min, const int max)
 }
 
 #pragma region TextureFunctions
-void InitTiles()
+void InitSpritesheet()
 {
 	std::string defaultThemePath{"./enclose_horse_default.png"};
 	UploadTexture(defaultThemePath, g_DefaultThemeTexture);
@@ -117,6 +118,64 @@ void InitTiles()
 void Deletions()
 {
 	DeleteTexture(g_DefaultThemeTexture);
+}
+
+void ClearGridArray()
+{
+	for (int row{ 0 };row < g_Rows;++row) {
+		for (int col{ 0 };col < g_Cols; ++col)
+		{
+			delete[] g_pGrid[col];
+		}
+		}
+}
+
+void GenerateLevel1()
+{
+	const int rows{20};
+	const int cols{20};
+
+	Blocks leve1Arr[rows][cols]
+	{
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 0
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 1
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 2
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 3
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 4
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 5
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 6
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 7
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 8
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 9
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 10
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 11
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 12
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 13
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 14
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 15
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 16
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 17
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 18
+		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 19
+	};
+}
+
+void GenerateLevel2()
+{
+
+}
+
+void LoadLevel(int level)
+{
+	switch (level)
+	{
+		case 1:
+			GenerateLevel1();
+			break;
+		case 2:
+			GenerateLevel2();
+			break;
+	}
 }
 
 void UploadTexture(std::string& path, utils::Texture& texture)
@@ -261,7 +320,7 @@ void InitGridArr()
 	const float scaleWidth{ g_GridWidth / g_Cols};
 	const float scaleHeight{ g_GridHeight / g_Cols };
 
-	for (int row{ 0 };row < g_Cols;++row) {
+	for (int row{ 0 };row < g_Rows;++row) {
 		for (int col{ 0 };col < g_Cols; ++col) {
 
 			Rectf sourceRect{groundSourceRect};
@@ -275,19 +334,33 @@ void InitGridArr()
 				sourceRect = flowersSourceRect;
 			}
 
-			g_GridArr[GetIndex(row, col, g_Cols)].texture = g_DefaultThemeTexture;
-			g_GridArr[GetIndex(row, col, g_Cols)].sourceRect = sourceRect;
-			g_GridArr[GetIndex(row, col, g_Cols)].destRect = Rectf{g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleWidth, scaleHeight };
+			g_pGrid[row][col].texture = g_DefaultThemeTexture;
+			g_pGrid[row][col].sourceRect = sourceRect;
+			g_pGrid[row][col].destRect = Rectf{g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleWidth, scaleHeight };
+
+			// g_GridArr[GetIndex(row, col, g_Cols)].texture = g_DefaultThemeTexture; TODO: delete this old array code once new array is fully implemented
+			// g_GridArr[GetIndex(row, col, g_Cols)].sourceRect = sourceRect;
+			// g_GridArr[GetIndex(row, col, g_Cols)].destRect = Rectf{g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleWidth, scaleHeight };
 		}
 	}
 }
 
 void DrawGrid()
 {
-	for (int i{ 0 };i < g_GridArrSize;++i) {
-		DrawTexture(g_GridArr[i].texture, g_GridArr[i].destRect, g_GridArr[i].sourceRect);
-		SetColor(g_BorderColor);
-		DrawRect(g_GridArr[i].destRect);
+	// for (int i{ 0 };i < g_GridArrSize;++i) {
+	// 	DrawTexture(g_GridArr[i].texture, g_GridArr[i].destRect, g_GridArr[i].sourceRect);
+	// 	SetColor(g_BorderColor);
+	// 	DrawRect(g_GridArr[i].destRect);
+	// } TODO: Delete this unused code, I dont think its needed
+
+	for (int row{ 0 };row < g_Rows;++row)
+	{
+		for (int col{ 0 };col < g_Cols; ++col)
+		{
+			DrawTexture(g_pGrid[row][col].texture, g_pGrid[row][col].destRect, g_pGrid[row][col].sourceRect);
+			SetColor(g_BorderColor);
+			DrawRect(g_pGrid[row][col].destRect);
+		}
 	}
 }
 
@@ -521,26 +594,25 @@ void AnimateWalls(float elapsedSec)
 
 	}
 }
-/* TODO: Switch out the copied wall stuff for the new hay animations
+// TODO: Switch out the copied wall stuff for the new hay animations
 void AnimateHay(float elapsedSec)
 {
 	float animationSpeed{0.1f};
 
 	for (int i{ 0 };i < g_WallArrSize;++i) {
-		Wall wall{ g_WallsArr[i] };
-		if (wall.gridArrIndex == -1) {
+		Hay hay{ g_HayArr[i] };
+		if (hay.gridArrIndex == -1) {
 			continue;
 		}
-		g_WallsArr[i].time += elapsedSec * animationSpeed;
+		g_HayArr[i].time += elapsedSec * animationSpeed;
 
-		if(wall.frames >= wall.maxFrames){
+		if(hay.frames >= hay.maxFrames){
 			continue;
 		}
-		if (wall.time >= wall.frameTime) {
-			++g_WallsArr[i].frames;
-			g_WallsArr[i].time = 0.f;
+		if (hay.time >= hay.frameTime) {
+			++g_HayArr[i].frames;
+			g_HayArr[i].time = 0.f;
 		}
-
 	}
 }
 #pragma endregion
