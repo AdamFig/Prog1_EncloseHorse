@@ -464,8 +464,11 @@ void DrawWalls()
 		};
 
 
-
 		const int index{ g_WallsArr[i].gridArrIndex };
+		if (index == -1) {
+			continue;
+		}
+
 		Rectf destRect{ g_GridArr[index].destRect };
 		destRect.top -= g_TextureBlockHeight;
 		destRect.height += g_TextureBlockHeight;
