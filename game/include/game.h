@@ -27,6 +27,13 @@ struct Wall {
 	float frameTime{0.05f};
 };
 
+struct Button {
+	utils::Texture texture;
+	Point2f position;
+	Rectf rect;
+	Color4f RectColor{ 1.f, 1.f, 1.f, 1.f };
+};
+
 enum class Blocks {
 	emptyGrass,
 	grass,
@@ -75,6 +82,13 @@ bool g_Path[g_GridArrSize]{};
 bool g_IsPathFound{ false };
 const int g_WallArrSize{20};
 Wall g_WallsArr[g_WallArrSize]{};
+int g_Score{ 0 };
+
+
+utils::Texture g_ScoreTexture{};
+utils::Texture g_WallsTextTexture{};
+Button g_SubmitButton{};
+Button g_ResetButton{};
 #pragma endregion
 
 #pragma region gameFunctions
@@ -113,4 +127,16 @@ void Dfs(int index);
 void DrawHay();
 void AnimateWalls(float elapsedSec);
 void DrawWalls();
+void DrawButton(Button& button);
+void DrawScore();
+void DrawTextAndBtns();
+void ButtonHover(Button& button, Point2f mousePos);
+void UpdateScore();
+void UploadTexts();
+void UploadText(std::string text,int fontSize, utils::Texture& texture, Color4f textColor);
+int CountWalls();
+void DrawWallsText();
+void DeleteText();
+void ResetWalls(Point2f mousePos);
+void UpdateLogic(Point2f mousePos);
 #pragma endregion

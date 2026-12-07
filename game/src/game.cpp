@@ -10,6 +10,7 @@ void Start()
 	
 
 	InitSprites();
+	UploadTexts();
 	g_TextureBlockWidth = g_DefaultThemeTexture.width / g_TextureCols;
 	g_TextureBlockHeight = g_DefaultThemeTexture.height / g_TextureRows;
 
@@ -41,7 +42,8 @@ void Draw()
 	
 	DrawHorse();
 	DrawWalls();
-
+	DrawTextAndBtns();
+	
 	
 }
 
@@ -56,6 +58,7 @@ void Update(float elapsedSec)
 void End()
 {
 	DeleteSprites();
+	DeleteText();
 }
 
 #pragma endregion gameFunctions
@@ -80,6 +83,9 @@ void OnKeyUpEvent(SDL_Keycode key)
 // Called whenever the mouse moves.
 void OnMouseMotionEvent(const SDL_MouseMotionEvent& e)
 {
+	const Point2f mousePos{static_cast<float>(e.x),static_cast<float>(e.y)};
+	ButtonHover(g_SubmitButton, mousePos);
+	ButtonHover(g_ResetButton, mousePos);
 }
 
 // Called once when a mouse button is pressed.
@@ -91,16 +97,11 @@ void OnMouseDownEvent(const SDL_MouseButtonEvent& e)
 void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 {
 	if (e.button == SDL_BUTTON_LEFT) {
-		for (int i{ 0 };i < g_GridArrSize;++i) {
-			g_Path[i] = false;
-		}
+		Point2f mousePos{static_cast<float>(e.x), static_cast<float>(e.y)};
+		UpdateLogic(mousePos);
 
-		AddWall(e.x, e.y);
-		g_IsPathFound = false;
-		Dfs(GetIndex(10, 10, g_Cols));
-		
-		
 
+		ResetWalls(mousePos);
 	}
 }
 
@@ -337,32 +338,39 @@ void AddWall(float mouseX, float mouseY)
 		g_TextureBlockHeight
 	};
 
-	int index{-1};
+	int gridIndex{-1};
 	for (int i{ 0 };i < g_GridArrSize;++i) {
 		if (IsMouseInRect(g_GridArr[i].destRect, Point2f{ mouseX, mouseY })) {
 			if (g_GridArr[i].hasBlock) {
-				return;
+				break;
 			}
-			bool hasWall{ !g_GridArr[i].hasWall };
-			g_GridArr[i].hasWall = hasWall;
-			index = i;
+			
+			gridIndex = i;
 
 			break;
 		}
 	}
 
-	if (index > -1) {
+	if (gridIndex > -1) {
 		for (int i{ 0 };i < g_WallArrSize;++i) {
-			if (g_WallsArr[i].gridArrIndex==-1) {
-				g_WallsArr[i].gridArrIndex = index;
+			const int index{ g_WallsArr[i].gridArrIndex};
+
+
+			if (index ==-1) {
+				g_WallsArr[i].gridArrIndex = gridIndex;
 				g_WallsArr[i].frames = 15;
 				g_WallsArr[i].time = 0;
+				g_GridArr[gridIndex].hasWall = true;
+
+
 				break;
 			}
-			else if(g_WallsArr[i].gridArrIndex == index) {
+			else if(index == gridIndex) {
 				g_WallsArr[i].gridArrIndex = -1;
 				g_WallsArr[i].frames = 15;
 				g_WallsArr[i].time = 0;
+				g_GridArr[gridIndex].hasWall = false;
+
 				break;
 			}
 
@@ -426,6 +434,7 @@ void DrawHay()
 	for (int i{ 0 };i < g_GridArrSize;++i) {
 		if (g_Path[i]) {
 			DrawTexture(g_DefaultThemeTexture, g_GridArr[i].destRect, haySourceRect);
+
 		}
 	}
 
@@ -465,9 +474,7 @@ void DrawWalls()
 
 
 		const int index{ g_WallsArr[i].gridArrIndex };
-		if (index == -1) {
-			continue;
-		}
+		
 
 		Rectf destRect{ g_GridArr[index].destRect };
 		destRect.top -= g_TextureBlockHeight;
@@ -476,6 +483,179 @@ void DrawWalls()
 		if (g_GridArr[index].hasWall) {
 			DrawTexture(g_DefaultThemeTexture, destRect, wallSourceRect);
 		}
+	}
+}
+
+void DrawButton(Button& button)
+{
+	const float width{ button.texture.width*2.f};
+	const float height{ button.texture.height *1.5f };
+
+	button.rect.left = button.position.x - width / 2 + button.texture.width / 2;
+	button.rect.top = button.position.y - height / 2 + button.texture.height / 2;
+	button.rect.width = width;
+	button.rect.height = height;
+
+	SetColor(button.RectColor);
+	FillRect(button.rect);
+	DrawTexture(button.texture, button.position);
+
+}
+
+void DrawScore()
+{
+	const Color4f textColor{1.f,1.f,1.f,1.f};
+	UploadText("Score: " + std::to_string(g_Score), 18, g_ScoreTexture, textColor);
+
+	const Point2f position{g_MainGridRect.left+g_MainGridRect.width, g_MainGridRect.top+g_MainGridRect.height + 20.f};
+	DrawTexture(g_ScoreTexture, position);
+	
+}
+
+void DrawTextAndBtns()
+{
+	const float btnsMargin{ 50.f };
+
+	g_SubmitButton.position = Point2f
+	{
+		g_MainGridRect.left + g_MainGridRect.width / 2 + btnsMargin,
+		g_MainGridRect.top + g_MainGridRect.height + btnsMargin
+	};
+
+	g_ResetButton.position = Point2f
+	{
+		g_MainGridRect.left + g_MainGridRect.width / 2 - btnsMargin,
+		g_MainGridRect.top + g_MainGridRect.height + btnsMargin
+	};
+
+	DrawButton(
+		g_SubmitButton
+	);
+	DrawButton(
+		g_ResetButton
+	);
+
+	DrawScore();
+
+	DrawWallsText();
+}
+
+void ButtonHover(Button& button, Point2f mousePos)
+{
+	Color4f defaultColor{ 1.f,1.f,1.f,1.f };
+	Color4f hoverColor{ 0.90f,0.73f,0.03f,1.f };
+
+	if (IsMouseInRect(button.rect, mousePos)) {
+		button.RectColor = hoverColor;
+	}
+	else {
+		button.RectColor = defaultColor;
+	}
+}
+
+void UpdateScore()
+{
+	int score{0};
+	for (int i{ 0 };i < g_GridArrSize;++i) {
+		if (g_Path[i]) {
+			++score;
+		}
+	}
+	g_Score = score;
+}
+
+void UploadTexts()
+{
+	Color4f blackTextColor{ 0.f,0.f,0.f,1.f };
+	Color4f whiteTextColor{ 1.f,1.f,1.f,1.f };
+
+	UploadText("Submit", 18,g_SubmitButton.texture, blackTextColor);
+	UploadText("Reset", 18, g_ResetButton.texture, blackTextColor);
+	UploadText("Score: 0", 18, g_ScoreTexture, whiteTextColor);
+	UploadText("Walls: " + std::to_string(CountWalls()) + "/" + std::to_string(g_WallArrSize), 18, g_WallsTextTexture, whiteTextColor);
+}
+
+void UploadText(std::string text, int fontSize, utils::Texture& texture, Color4f textColor)
+{
+	const std::string fontPath{ "./Schoolbell-Regular.ttf" };
+	bool hasLoaded{
+	TextureFromString
+		(
+			text,
+			fontPath,
+			fontSize,
+			textColor,
+			texture
+		)
+	};
+
+	if (!hasLoaded) {
+		std::cout << "Failed to load font: " << fontPath << "\n";
+	}
+}
+
+int CountWalls()
+{
+	int count{0};
+	for (int i{ 0 };i < g_WallArrSize;++i) {
+		if (g_WallsArr[i].gridArrIndex != -1) {
+			++count;
+		}
+	}
+	return count;
+}
+
+void DrawWallsText()
+{
+	const Color4f textColor{ 1.f,1.f,1.f,1.f };
+	const std::string text{"Walls: " + std::to_string(CountWalls()) + "/" + std::to_string(g_WallArrSize)};
+	UploadText(text, 18, g_WallsTextTexture, textColor);
+
+	const Point2f position{ g_MainGridRect.left, g_MainGridRect.top + g_MainGridRect.height + 20.f };
+	DrawTexture(g_WallsTextTexture, position);
+}
+
+void DeleteText()
+{
+	DeleteTexture(g_SubmitButton.texture);
+	DeleteTexture(g_ResetButton.texture);
+	DeleteTexture(g_ScoreTexture);
+	DeleteTexture(g_WallsTextTexture);
+}
+
+void ResetWalls(Point2f mousePos)
+{
+	if (!IsMouseInRect(g_ResetButton.rect, mousePos)) {
+		return;
+	}
+	for (int i{ 0 };i < g_WallArrSize;++i) {
+		g_WallsArr[i].gridArrIndex = -1;
+	}
+
+	g_IsPathFound = true;
+	
+	for (int i{ 0 };i < g_GridArrSize;++i) {
+		g_Path[i] = false;
+		g_GridArr[i].hasWall = false;
+	}
+}
+
+void UpdateLogic(Point2f mousePos)
+{
+	for (int i{ 0 };i < g_GridArrSize;++i) {
+		g_Path[i] = false;
+	}
+
+	AddWall(mousePos.x, mousePos.y);
+	g_IsPathFound = false;
+	g_Score = 0;
+	Dfs(GetIndex(10, 10, g_Cols));
+	if (!g_IsPathFound) {
+		UpdateScore();
+
+	}
+	else {
+		g_Score = 0;
 	}
 }
 
