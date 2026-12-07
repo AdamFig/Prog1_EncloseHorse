@@ -26,9 +26,8 @@ void Start()
 		horseWidth,
 		horseHeight
 	};
-	
 
-	InitGridArr();
+	LoadLevel(1);
 	// AddBlock(Blocks::bottomLeftWave, 0, GetIndex(10,5,g_Cols), false);
 }
 
@@ -122,12 +121,12 @@ void Deletions()
 
 void ClearGridArray()
 {
-	for (int row{ 0 };row < g_Rows;++row) {
-		for (int col{ 0 };col < g_Cols; ++col)
-		{
-			delete[] g_pGrid[col];
-		}
-		}
+	for (int row{ 0 };row < g_Rows;++row)
+	{
+			delete[] g_pGrid[row];
+	}
+	delete[] g_pGrid;
+	g_pGrid = nullptr;
 }
 
 void GenerateLevel1()
@@ -135,11 +134,12 @@ void GenerateLevel1()
 	const int rows{20};
 	const int cols{20};
 
-	Blocks leve1Arr[rows][cols]
-	{
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 0
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 1
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 2
+
+	Blocks level1Arr[rows][cols]
+	{	//  0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  17  18  19
+		{gr, gr, gr, gr, gr, gr, gr, tl, re, gr, gr, gr, sw, gr, gr, gr, te, gr, gr, gr}, // Row 0
+		{gr, gr, gr, te, gr, gr, gr, be, gr, gr, gr, gr, gr, gr, sw, gr, te, gr, gr, gr}, // Row 1
+		{gr, gr, le, bl, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, be, gr, gr, gr}, // Row 2
 		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 3
 		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 4
 		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 5
@@ -157,7 +157,41 @@ void GenerateLevel1()
 		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 17
 		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 18
 		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 19
+
 	};
+
+	g_Rows = rows;
+	g_Cols = cols;
+
+	const float scaleWidth{ g_GridWidth / g_Rows};
+	const float scaleHeight{ g_GridHeight / g_Cols };
+
+	bool hasBlock;
+
+	if ((level1Arr[rows][cols] == gr) || level1Arr[rows][cols] == fl)
+	{
+		hasBlock = false;
+	}
+	else
+	{
+		hasBlock = true;
+	}
+
+	g_pGrid = new Tile*[g_Rows];
+
+	for (int row{ 0 };row < rows;++row) {
+		g_pGrid[row] = new Tile[cols]{};
+		for (int col{ 0 };col < cols; ++col)
+		{
+			Tile generatedTiles{
+				g_DefaultThemeTexture,
+				Rectf{g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleWidth, scaleHeight },
+				GetBlockSourceRect(level1Arr[row][col]),
+				hasBlock,
+			};
+			g_pGrid[row][col] = generatedTiles;
+		}
+	}
 }
 
 void GenerateLevel2()
@@ -167,6 +201,10 @@ void GenerateLevel2()
 
 void LoadLevel(int level)
 {
+	if (g_pGrid != nullptr)
+	{
+		ClearGridArray();
+	}
 	switch (level)
 	{
 		case 1:
@@ -405,22 +443,11 @@ void AddBlock(Blocks colSrc, int rowSrc, int index, bool isWalkable)
 
 	Rectf destRect{ g_GridArr[index].destRect };
 
-	bool hasBlock;
-
-	if (isWalkable)
-	{
-		hasBlock = false;
-	}
-	else
-	{
-		hasBlock = true;
-	}
-
 	Tile block{
 	g_DefaultThemeTexture,
 	destRect,
 	sourceRect,
-	hasBlock
+	isWalkable
 	};
 
 	g_GridArr[index] = block;

@@ -12,7 +12,7 @@ float g_WindowHeight{ 1500.f };
 
 #pragma region myStructs
 struct Tile {
-	utils::Texture texture;
+	utils::Texture texture; // TODO: so far all variables of type Tile have used the same texture, so can we delete this?
 	Rectf destRect;
 	Rectf sourceRect;
 	bool hasBlock{ false };
@@ -81,8 +81,8 @@ namespace BlockCodes // TODO: check if this naming is ok or if it still has to u
 }
 
 #pragma region myVariables
-const int g_Rows{20};
-const int g_Cols{20};
+int g_Rows{};
+int g_Cols{};
 Tile** g_pGrid{nullptr};
 
 
