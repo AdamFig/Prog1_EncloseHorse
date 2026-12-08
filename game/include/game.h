@@ -5,8 +5,8 @@
 #pragma region gameInformation
 
 std::string g_WindowTitle{ "DAE11 Volodymyr Kucherenko, Adam Figlewicz - Enclose Horse" };
-float g_WindowWidth{ 1500.f };
-float g_WindowHeight{ 1500.f };
+float g_WindowWidth{ 1000.f };
+float g_WindowHeight{ 800.f };
 
 #pragma endregion gameInformation
 
@@ -86,8 +86,8 @@ namespace BlockCodes // TODO: check if this naming is ok or if it still has to u
 int g_Rows{};
 int g_Cols{};
 Tile** g_pGrid{nullptr};
-bool g_IsPathFound{ false };
-const int g_AmtWalls{20}; // Amount of walls
+bool g_IsPathFound{ true };
+int g_AmtWalls{20}; // Amount of walls
 Wall* g_pWallsArr{nullptr};
 
 
@@ -116,8 +116,11 @@ int g_HappyHorseInitialCol{23};
 Rectf g_HorseSourceRect{};
 Rectf g_HappyHorseSourceRect{};
 bool g_IsHorseClosed{false};
+int g_HorseCol{};
+int g_HorseRow{};
 
-Hay g_HayArr[]{};  // TODO: Make the hay array dynamic
+
+//Hay g_HayArr[]{};  // TODO: Make the hay array dynamic
 #pragma endregion
 
 #pragma region gameFunctions
@@ -157,7 +160,7 @@ bool IsMouseInRect(Rectf rect, Point2f mousePos);
 void Dfs(int row, int col);
 void DrawHay();
 void AnimateWalls(float elapsedSec);
-void AnimateHay(float elapsedSec);
+//void AnimateHay(float elapsedSec);
 void DrawWalls();
 
 #pragma endregion
