@@ -1,7 +1,6 @@
 #include "game.h"
-#include <iostream>
+#include "iostream"
 using namespace utils;
-using namespace BlockCodes;
 
 #pragma region gameFunctions
 
@@ -10,11 +9,11 @@ void Start()
 {
 	
 
-
+	InitSprites();
 	UploadTexts();
-	InitSpritesheet();
 	g_TextureBlockWidth = g_DefaultThemeTexture.width / g_TextureCols;
 	g_TextureBlockHeight = g_DefaultThemeTexture.height / g_TextureRows;
+
 
 	const float horseWidth{ g_TextureBlockWidth * 2.f };
 	const float horseHeight{ g_TextureBlockHeight * 2.f };
@@ -24,15 +23,10 @@ void Start()
 		horseWidth,
 		horseHeight
 	};
-	g_HappyHorseSourceRect = Rectf{
-		g_TextureBlockWidth * g_HappyHorseInitialCol,
-		horseHeight,
-		horseWidth,
-		horseHeight
-	};
+	
 
-	LoadLevel(1);
-	// AddBlock(Blocks::bottomLeftWave, 0, GetIndex(10,5,g_Cols), false);
+	InitGridArr();
+	AddBlock(Blocks::bottomLeftWave, 0, GetIndex(10,5,g_Cols));
 }
 
 // Draw your game objects here.
@@ -44,14 +38,12 @@ void Draw()
 	if (!g_IsPathFound) {
 		DrawHay();
 	}
-	DrawRect(g_GridBorder);
+	DrawRect(g_MainGridRect);
 	
-
+	DrawHorse();
+	DrawWalls();
 	DrawTextAndBtns();
 	
-	 DrawHorse();
-	 DrawWalls();
-
 	
 }
 
@@ -65,8 +57,8 @@ void Update(float elapsedSec)
 // Delete textures and free other resources here.
 void End()
 {
+	DeleteSprites();
 	DeleteText();
-	Deletions();
 }
 
 #pragma endregion gameFunctions
@@ -81,6 +73,11 @@ void OnKeyDownEvent(SDL_Keycode key)
 // Called once when a key is released.
 void OnKeyUpEvent(SDL_Keycode key)
 {
+	//if (key == SDLK_r) {
+	//	g_IsHorseClosed = !g_IsHorseClosed;
+
+	//	
+	//}
 }
 
 // Called whenever the mouse moves.
@@ -101,22 +98,15 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 {
 	if (e.button == SDL_BUTTON_LEFT) {
 		Point2f mousePos{static_cast<float>(e.x), static_cast<float>(e.y)};
+		UpdateLogic(mousePos);
 
 
 		ResetWalls(mousePos);
 		ClickPrev(mousePos);
-		for (int row{ 0 };row < g_Rows;++row) {
-			for (int col{0};col<g_Cols;++col)
-			{
-				g_pGrid[row][col].wasVisited = false;
-			}
-		}
-
-		AddWall(static_cast<float>(e.x), static_cast<float>(e.y));
-		g_IsPathFound = false;
-		Dfs(g_HorseRow, g_HorseCol);
 	}
 }
+
+
 
 #pragma endregion inputHandling
 
@@ -126,179 +116,16 @@ int RandomNumber (const int min, const int max)
 	return std::rand() % (max - min + 1) + min;
 }
 
-#pragma region TextureFunctions
-void InitSpritesheet()
+void InitSprites()
 {
-	std::string defaultThemePath{"./Updated_EncloseHorse_Spritesheet.png"};
+	std::string defaultThemePath{"./enclose_horse_default.png"};
 	UploadTexture(defaultThemePath, g_DefaultThemeTexture);
+
 }
 
-void Deletions()
+void DeleteSprites()
 {
 	DeleteTexture(g_DefaultThemeTexture);
-}
-
-void ClearGridArray()
-{
-	for (int row{ 0 };row < g_Rows;++row)
-	{
-			delete[] g_pGrid[row];
-	}
-	delete[] g_pGrid;
-	g_pGrid = nullptr;
-}
-
-void GenerateLevel1()
-{
-	const int rows{20};
-	const int cols{rows};
-
-
-	Blocks level1Arr[rows][cols]
-	{	//  0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  17  18  19
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 0
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 1
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 2
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 3
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 4
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 5
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 6
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 7
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 8
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 9
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 10
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 11
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 12
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 13
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 14
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 15
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 16
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 17
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 18
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 19
-
-	};
-
-	g_Rows = rows;
-	g_Cols = cols;
-
-
-	const float scaleWidth{ g_GridWidth / g_Cols};
-	const float scaleHeight{ g_GridHeight / g_Cols };
-
-
-
-
-	g_pGrid = new Tile*[g_Rows];
-
-	for (int row{ 0 };row < rows;++row) {
-		g_pGrid[row] = new Tile[cols]{};
-		for (int col{ 0 };col < cols; ++col)
-		{
-			bool isWalkable;
-			if ((level1Arr[row][col] == gr) || level1Arr[row][col] == fl || level1Arr[row][col] == gs)
-			{
-				isWalkable = true;
-			}
-			else
-			{
-				isWalkable = false;
-			}
-
-			Tile generatedTiles{
-				g_DefaultThemeTexture,
-				Rectf{g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleWidth, scaleHeight },
-				GetBlockSourceRect(level1Arr[row][col]),
-				isWalkable,
-			};
-			g_pGrid[row][col] = generatedTiles;
-		}
-	}
-
-	if (g_pWallsArr != nullptr)
-	{
-		delete[] g_pWallsArr;
-	}
-	g_AmtWalls = 20;
-	g_pWallsArr = new Wall[g_AmtWalls];
-	g_HorseCol = 10;
-	g_HorseRow = 10;
-}
-
-void GenerateLevel2()
-{
-const int rows{10};
-	const int cols{rows};
-
-
-	Blocks level2Arr[rows][cols]
-	{	//  0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  17  18  19
-		{fl, gr, gs, ha, wt, wv, lw, rw, tw, bw, }, // Row 0
-		{bl, br, te, be, le, re, sw, tl, tr, gr, }, // Row 1
-		{gr, te, le, bl, gr, gr, gr, gr, gr, gr, }, // Row 2
-		{gr, bl, bw, bw, bw, tr, gr, gr, gr, gr, }, // Row 3
-		{gr, gr, gr, gr, gr, rw, gr, gr, gr, gr, }, // Row 4
-		{gr, gr, gr, gr, gr, be, gr, gr, gr, gr, }, // Row 5
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, }, // Row 6
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, }, // Row 7
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, }, // Row 8
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, }, // Row 9
-
-	};
-
-	g_Rows = rows;
-	g_Cols = cols;
-
-
-	const float scaleWidth{ g_GridWidth / g_Cols};
-	const float scaleHeight{ g_GridHeight / g_Cols };
-
-	bool hasBlock;
-
-	if ((level2Arr[rows][cols] == gr) || level2Arr[rows][cols] == fl || level2Arr[rows][cols] == fl)
-	{
-		hasBlock = false;
-	}
-	else
-	{
-		hasBlock = true;
-	}
-
-	g_pGrid = new Tile*[g_Rows];
-	for (int row{ 0 };row < rows;++row) {
-		g_pGrid[row] = new Tile[cols]{};
-		for (int col{ 0 };col < cols; ++col)
-		{
-			Tile generatedTiles{
-				g_DefaultThemeTexture,
-				Rectf{g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleWidth, scaleHeight },
-				GetBlockSourceRect(level2Arr[row][col]),
-				hasBlock,
-			};
-			g_pGrid[row][col] = generatedTiles;
-		}
-	}
-
-
-
-
-}
-
-void LoadLevel(int level)
-{
-	if (g_pGrid != nullptr)
-	{
-		ClearGridArray();
-	}
-	switch (level)
-	{
-		case 1:
-			GenerateLevel1();
-			break;
-		case 2:
-			GenerateLevel2();
-			break;
-	}
 }
 
 void UploadTexture(std::string& path, utils::Texture& texture)
@@ -311,122 +138,76 @@ void UploadTexture(std::string& path, utils::Texture& texture)
 	{
 		std::cout << "Texture " << path << " loaded successfully" << "\n";
 	}
+
 }
-#pragma endregion
 
-Rectf GetBlockSourceRect(Blocks blockType)
+int GetIndex(int rowIdx, int colIdx, int nrCols)
 {
-	int col{};
-	int row{};
+	return rowIdx * nrCols + colIdx;
+}
 
-	switch (blockType)
-	{
-		case Blocks::ground:
-			col = 0;
-			row = 0;
-			break;
-		case Blocks::grass:
-			col = 1;
-			row = 0;
-			break;
-		case Blocks::flowers:
-			col = 27;
-			row = 0;
-			break;
-		case Blocks::hay:
-			col = 19;
-			row = 0;
-			break;
-		case Blocks::water:
-			col = 2;
-			row = 0;
-			break;
-		case Blocks::waves:
-			col = 3;
-			row = 0;
-			break;
-		case Blocks::leftWater:
-			col = 4;
-			row = 0;
-			break;
-		case Blocks::rightWater:
-			col = 5;
-			row = 0;
-			break;
-		case Blocks::topWater:
-			col = 6;
-			row = 0;
-			break;
-		case Blocks::bottomWater:
-			col = 7;
-			row = 0;
-			break;
-		case Blocks::blCornerWater:
-			col = 8;
-			row = 0;
-			break;
-		case Blocks::brCornerWater:
-			col = 9;
-			row = 0;
-			break;
-			case Blocks::tlCornerWater:
-			col = 1;
-			row = 2;
-			break;
-		case Blocks::trCornerWater:
-			col = 2;
-			row = 2;
-			break;
-		case Blocks::topEndWater:
-			col = 10;
-			row = 0;
-			break;
-		case Blocks::bottomEndWater:
-			col = 11;
-			row = 0;
-			break;
-		case Blocks::leftEndWater:
-			col = 12;
-			row = 0;
-			break;
-		case Blocks::rightEndWater:
-			col = 13;
-			row = 0;
-			break;
-		case Blocks::singleWater:
-			col = 14;
-			row = 0;
-			break;
-		default:
-			col = 0;
-			row = 0;
-			break;
-	}
+int GetRow(int index, int numCols)
+{
+	return index / numCols;
+}
 
-	const Rectf sourceRect
-	{
-		g_TextureBlockWidth * col,
-		g_TextureBlockHeight * row,
+int GetCol(int index, int numCols)
+{
+	return index % numCols;
+}
+
+void InitGridArr()
+{
+	const Rectf emptyBlockSourceRect{
+		0,
+		0,
+		g_TextureBlockWidth,
+		g_TextureBlockHeight
+	};
+	const Rectf grassBlockSourceRect{
+		g_TextureBlockWidth,
+		0,
+		g_TextureBlockWidth,
+		g_TextureBlockHeight
+	};
+	const Rectf flowerBlockSourceRect{
+		g_TextureBlockWidth*27,
+		0,
 		g_TextureBlockWidth,
 		g_TextureBlockHeight
 	};
 
-	return sourceRect;
-}
+	const float scaleWidth{ g_GridWidth / g_Cols};
+	const float scaleHeight{ g_GridHeight / g_Cols };
 
-#pragma endregion
+	for (int row{ 0 };row < g_Cols;++row) {
+		for (int col{ 0 };col < g_Cols; ++col) {
+
+			Rectf sourceRect{emptyBlockSourceRect};
+
+			if (RandomNumber(1, 10) == 10)
+			{
+				sourceRect = grassBlockSourceRect;
+			}
+			if (RandomNumber(1, 10) == 5)
+			{
+				sourceRect = flowerBlockSourceRect;
+			}
+
+			g_GridArr[GetIndex(row, col, g_Cols)].texture = g_DefaultThemeTexture;
+			g_GridArr[GetIndex(row, col, g_Cols)].sourceRect = sourceRect;
+			g_GridArr[GetIndex(row, col, g_Cols)].destRect = Rectf{g_MainGridRect.left + col* scaleWidth, g_MainGridRect.top + row* scaleHeight, scaleWidth, scaleHeight };
+		}
+	}
+}
 
 void DrawGrid()
 {
-
-	for (int row{ 0 };row < g_Rows;++row)
-	{
-		for (int col{ 0 };col < g_Cols; ++col)
-		{
-			DrawTexture(g_pGrid[row][col].texture, g_pGrid[row][col].destRect, g_pGrid[row][col].sourceRect);
-			SetColor(g_BorderColor);
-			DrawRect(g_pGrid[row][col].destRect);
-		}
+	
+	for (int i{ 0 };i < g_GridArrSize;++i) {
+		DrawTexture(g_GridArr[i].texture, g_GridArr[i].destRect, g_GridArr[i].sourceRect);
+		SetColor(g_BorderColor);
+		DrawRect(g_GridArr[i].destRect);
 	}
 }
 
@@ -455,10 +236,58 @@ void UpdateFrame(float elapsedSec)
 		g_CurrentTime = 0.f;
 	}
 	AnimateWalls(elapsedSec);
-	//AnimateHay(elapsedSec);
+
+}
+void DrawHorse()
+{
+	
+
+	
+	//const Rectf happyHorseSourceRect{
+	//	g_TextureBlockWidth*21,
+	//	g_TextureBlockHeight*3,
+	//	g_TextureBlockWidth*2.f,
+	//	g_TextureBlockHeight*2.f
+	//};
+
+	int horseRow{10};
+	int horseCol{10};
+	int horseIndex{GetIndex(horseRow, horseCol, g_Cols)};
+	
+	const float horseScale{5.f};
+	Rectf destRect = g_GridArr[horseIndex].destRect;
+	destRect.width += horseScale;
+	destRect.height += horseScale;
+
+
+
+	DrawTexture(g_GridArr[horseIndex].texture, destRect, g_HorseSourceRect);
+
 }
 
-void AddBlock(Blocks colSrc, int rowSrc, int index, bool isWalkable)
+
+
+void UpdateHorse()
+{
+	if (g_CurrentTime > g_FrameTime)
+	{
+		for (int i{ 0 };i < g_GridArrSize;++i)
+		{
+			if (g_GridArr[i].sourceRect.top == 0.f)
+			{
+				g_GridArr[i].sourceRect.top = g_TextureBlockHeight;
+			}
+			else
+			{
+				g_GridArr[i].sourceRect.top = 0.f;
+			}
+		}
+		g_CurrentTime = 0.f;
+	}
+}
+
+
+void AddBlock(Blocks colSrc, int rowSrc, int index)
 {
 	const int col = static_cast<int>(colSrc);
 	 Rectf sourceRect
@@ -471,63 +300,87 @@ void AddBlock(Blocks colSrc, int rowSrc, int index, bool isWalkable)
 
 	Rectf destRect{ g_GridArr[index].destRect };
 
-	Tile block{
-	g_DefaultThemeTexture,
-	destRect,
-	sourceRect,
-	isWalkable
-	};
 
+
+
+	Sprite block{
+		g_DefaultThemeTexture,
+		destRect,
+		sourceRect,
+		true
+	};
 	g_GridArr[index] = block;
+}
+
+
+
+
+
+void AnimateHorse()
+{
+	const float maxX{ g_TextureBlockWidth * (g_HorseInitialCol+1)};
+	if (g_HorseSourceRect.left < maxX) {
+		g_HorseSourceRect.left += g_HorseSourceRect.width;
+	}
+	else {
+		g_HorseSourceRect.left -= g_HorseSourceRect.width;
+	}
+	
 }
 
 void AddWall(float mouseX, float mouseY)
 {
+	
 
-	int rowIndex{ -1 };
-	int colIndex{ -1 };
+	const Rectf defaultGrassSourceRect{
+		0,
+		0,
+		g_TextureBlockWidth,
+		g_TextureBlockHeight
+	};
 
-	for (int row{ 0 };row < g_Rows;++row) {
-		for (int col{ 0 };col < g_Cols;++col)
-		{
-			if (IsMouseInRect(g_pGrid[row][col].destRect, Point2f{ mouseX, mouseY })) {
-				if (!g_pGrid[row][col].isWalkable) {
-					break;
-				}
-				rowIndex = row;
-				colIndex = col;
+	int gridIndex{-1};
+	for (int i{ 0 };i < g_GridArrSize;++i) {
+		if (IsMouseInRect(g_GridArr[i].destRect, Point2f{ mouseX, mouseY })) {
+			if (g_GridArr[i].hasBlock) {
 				break;
 			}
-		}
-	}
+			
+			gridIndex = i;
 
-
-	const int wallStartFrame{ 15 };
-	if (rowIndex == -1) {
-		return;
-	}
-
-	for (int i{ 0 };i < g_AmtWalls;++i) {
-		const int row{ g_pWallsArr[i].gridRow };
-		const int col{ g_pWallsArr[i].gridCol };
-		if (row == rowIndex && col== colIndex) {
-			g_pGrid[rowIndex][colIndex].hasWall = false;
-			g_pWallsArr[i].gridCol = -1;
-			g_pWallsArr[i].gridRow = -1;
-			g_pWallsArr[i].frames = wallStartFrame;
-			g_pWallsArr[i].time = 0;
-			break;
-		}
-		else if(row==-1 && col==-1){
-			g_pGrid[rowIndex][colIndex].hasWall = true;
-			g_pWallsArr[i].gridCol = colIndex;
-			g_pWallsArr[i].gridRow = rowIndex;
-			g_pWallsArr[i].frames = wallStartFrame;
-			g_pWallsArr[i].time = 0;
 			break;
 		}
 	}
+
+	if (gridIndex > -1) {
+		for (int i{ 0 };i < g_WallArrSize;++i) {
+			const int index{ g_WallsArr[i].gridArrIndex};
+
+
+			if (index ==-1) {
+				g_WallsArr[i].gridArrIndex = gridIndex;
+				g_WallsArr[i].frames = 15;
+				g_WallsArr[i].time = 0;
+				g_GridArr[gridIndex].hasWall = true;
+
+
+				break;
+			}
+			else if(index == gridIndex) {
+				g_WallsArr[i].gridArrIndex = -1;
+				g_WallsArr[i].frames = 15;
+				g_WallsArr[i].time = 0;
+				g_GridArr[gridIndex].hasWall = false;
+
+				break;
+			}
+
+			
+		}
+	}
+	
 }
+
 
 bool IsMouseInRect(Rectf rect, Point2f mousePos)
 {
@@ -539,78 +392,34 @@ bool IsMouseInRect(Rectf rect, Point2f mousePos)
 	return false;
 }
 
-void Dfs(int row, int col)
+void Dfs(int index)
 {
+	const Sprite block{ g_GridArr[index] };
+	const int col{GetCol(index,g_Cols)};
+	const int row{ GetRow(index,g_Cols) };
+	
 
-	if (col >= g_Cols || row >= g_Rows || col <= 0 || row <= 0) {
+	if (g_Path[index]) {
+		return;
+	}
+
+
+	
+	if (block.hasWall || block.hasBlock) {
+		return;
+	}
+	if (col >= g_Cols || row >= g_Cols || col<=0 || row<=0) {
 		g_IsPathFound = true;
 		return;
 	};
+	g_Path[index] = true;
 
-	const Tile block{ g_pGrid[row][col] };
-	if (block.wasVisited) {
-		return;
-	}
+	Dfs(GetIndex(row,col-1,g_Cols));
+	Dfs(GetIndex(row + 1, col, g_Cols));
+	Dfs(GetIndex(row - 1, col, g_Cols));
+	Dfs(GetIndex(row, col + 1, g_Cols));
+
 	
-	if (block.hasWall || !block.isWalkable) {
-		return;
-	}
-	
-	g_pGrid[row][col].wasVisited = true;
-
-	Dfs(row,col-1);
-	Dfs(row + 1, col);
-	Dfs(row - 1, col);
-	Dfs(row, col + 1);
-}
-
-#pragma region DrawFunctions
- void DrawHorse()
- {
- 	int horseRow{g_HorseRow};
- 	int horseCol{g_HorseCol};
-
- 	const float horseScale{5.f};
- 	Rectf destRect = g_pGrid[horseRow][horseCol].destRect;
- 	destRect.width += horseScale;
- 	destRect.height += horseScale;
-
-
-
- 	if (g_IsPathFound)
- 	{
- 		DrawTexture(g_pGrid[horseRow][horseCol].texture, destRect, g_HorseSourceRect);
- 	}
- 	else
- 	{
- 		DrawTexture(g_pGrid[horseRow][horseCol].texture, destRect, g_HappyHorseSourceRect);
- 	}
- }
-
-void DrawWalls()
-{
-	for (int i{ 0 };i < g_AmtWalls;++i) {
-		const Rectf wallSourceRect{
-			g_TextureBlockWidth * g_pWallsArr[i].frames,
-			g_DefaultThemeTexture.height / 2,
-			g_TextureBlockWidth,
-			g_TextureBlockHeight * 1.5f
-		};
-
-		const int rowIndex{ g_pWallsArr[i].gridRow };
-		const int colIndex{ g_pWallsArr[i].gridCol };
-		if (rowIndex==-1)
-		{
-			continue;
-		}
-		Rectf destRect{ g_pGrid[rowIndex][colIndex].destRect };
-		destRect.top -= g_TextureBlockHeight;
-		destRect.height += g_TextureBlockHeight;
-
-		if (g_pGrid[rowIndex][colIndex].hasWall) {
-			DrawTexture(g_DefaultThemeTexture, destRect, wallSourceRect);
-		}
-	}
 }
 
 void DrawHay()
@@ -622,43 +431,48 @@ void DrawHay()
 		g_TextureBlockHeight
 	};
 
-	
-	for (int row{ 0 };row < g_Rows;++row)
-	{
-		for (int col{ 0 };col < g_Cols; ++col)
-		{
-			if (g_pGrid[row][col].wasVisited)
-			{
-				DrawTexture(g_DefaultThemeTexture, g_pGrid[row][col].destRect, haySourceRect);
 
 	for (int i{ 0 };i < g_GridArrSize;++i) {
 		if (g_Path[i]) {
 			DrawTexture(g_DefaultThemeTexture, g_GridArr[i].destRect, haySourceRect);
 
-			}
 		}
 	}
-}
-#pragma endregion
 
-#pragma region AnimationFunctions
-void AnimateHorse()
-{
-	const float maxX{ g_TextureBlockWidth * (g_HorseInitialCol+1)};
-	if (g_HorseSourceRect.left < maxX) {
-		g_HorseSourceRect.left += g_HorseSourceRect.width;
-	}
-	else {
-		g_HorseSourceRect.left -= g_HorseSourceRect.width;
-	}
+	
 }
 
 void AnimateWalls(float elapsedSec)
 {
-	for (int i{ 0 };i < g_AmtWalls;++i) {
-		Wall wall{ g_pWallsArr[i] };
+	for (int i{ 0 };i < g_WallArrSize;++i) {
+		Wall wall{ g_WallsArr[i] };
+		if (wall.gridArrIndex == -1) {
+			continue;
+		}
+		g_WallsArr[i].time += elapsedSec;
 
-		g_pWallsArr[i].time += elapsedSec;
+		if(wall.frames>=wall.maxFrames){
+			continue;
+		}
+		if (wall.time >= wall.frameTime) {
+			++g_WallsArr[i].frames;
+		}
+		
+	}
+}
+
+void DrawWalls()
+{
+	
+
+	for (int i{ 0 };i < g_WallArrSize;++i) {
+		const Rectf wallSourceRect{
+			g_TextureBlockWidth * g_WallsArr[i].frames,
+			g_DefaultThemeTexture.height / 2,
+			g_TextureBlockWidth,
+			g_TextureBlockHeight * 1.5f
+		};
+
 
 		const int index{ g_WallsArr[i].gridArrIndex };
 		
@@ -871,37 +685,5 @@ void UpdateLogic(Point2f mousePos)
 		g_Score = 0;
 	}
 }
-		if (wall.frames >= wall.maxFrames) {
-			continue;
-		}
-		if (wall.time >= wall.frameTime) {
-			++g_pWallsArr[i].frames;
-		}
-	}
-}
-
-
-// TODO: Switch out the copied wall stuff for the new hay animations
-//void AnimateHay(float elapsedSec)
-//{
-//	float animationSpeed{0.1f};
-//
-//	for (int i{ 0 };i < 20;++i) {
-//		Hay hay{ g_HayArr[i] };
-//		if (hay.gridArrIndex == -1) {
-//			continue;
-//		}
-//		g_HayArr[i].time += elapsedSec * animationSpeed;
-//
-//		if(hay.frames >= hay.maxFrames){
-//			continue;
-//		}
-//		if (hay.time >= hay.frameTime) {
-//			++g_HayArr[i].frames;
-//			g_HayArr[i].time = 0.f;
-//		}
-//	}
-//}
-#pragma endregion
 
 #pragma endregion
