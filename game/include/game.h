@@ -15,12 +15,14 @@ struct Tile {
 	utils::Texture texture; // TODO: so far all variables of type Tile have used the same texture, so can we delete this?
 	Rectf destRect;
 	Rectf sourceRect;
-	bool hasBlock{ false };
+	bool isWalkable{ false };
 	bool hasWall{ false };
+	bool wasVisited{false};
 };
 
 struct Wall {
-	int gridArrIndex{-1};
+	int gridRow{-1};
+	int gridCol{-1};
 	int frames{15};
 	const int maxFrames{20};
 	float time{};
@@ -84,6 +86,9 @@ namespace BlockCodes // TODO: check if this naming is ok or if it still has to u
 int g_Rows{};
 int g_Cols{};
 Tile** g_pGrid{nullptr};
+bool g_IsPathFound{ false };
+const int g_AmtWalls{20}; // Amount of walls
+Wall* g_pWallsArr{nullptr};
 
 
 const float g_FrameTime{0.5f};
@@ -94,11 +99,11 @@ const int g_GridArrSize{20*20};
 utils::Texture g_DefaultThemeTexture{};
 Tile g_GridArr[g_GridArrSize]{};
 const Point2f g_CenterPos{g_WindowWidth/2,g_WindowHeight/2};
-const float g_GridWidth{ g_WindowWidth / 1.5f };
-const float g_GridHeight{ g_WindowHeight / 1.5f };
+float g_GridWidth{ g_WindowWidth / 1.5f };
+float g_GridHeight{ g_WindowHeight / 1.5f };
 float g_TextureBlockWidth{};
 float g_TextureBlockHeight{};
-const Rectf g_GridBorder
+Rectf g_GridBorder
 { 
 	g_CenterPos.x - g_GridWidth / 2, 
 	g_CenterPos.y - g_GridHeight / 2,
@@ -111,10 +116,7 @@ int g_HappyHorseInitialCol{23};
 Rectf g_HorseSourceRect{};
 Rectf g_HappyHorseSourceRect{};
 bool g_IsHorseClosed{false};
-bool g_Path[g_GridArrSize]{};
-bool g_IsPathFound{ false };
-const int g_WallArrSize{20}; // Amount of walls
-Wall g_WallsArr[g_WallArrSize]{};
+
 Hay g_HayArr[]{};  // TODO: Make the hay array dynamic
 #pragma endregion
 
@@ -144,9 +146,6 @@ void LoadLevel(int level);
 void UploadTexture(std::string& path, utils::Texture& texture);
 Rectf GetBlockSourceRect(Blocks blockType);
 void DrawEmptyBlockTexture(utils::Texture texture, Point2f position);
-int GetIndex(int rowIdx, int colIdx, int nrCols);
-int GetRow(int index, int numCols);
-int GetCol(int index, int numCols);
 void InitGridArr();
 void DrawGrid();
 void UpdateFrame(float elapsedSec);
@@ -155,7 +154,7 @@ void AddBlock(Blocks colSrc, int rowSrc, int index, bool isWalkable);
 void AddWall(float mouseX, float mouseY);
 void AnimateHorse();
 bool IsMouseInRect(Rectf rect, Point2f mousePos);
-void Dfs(int index);
+void Dfs(int row, int col);
 void DrawHay();
 void AnimateWalls(float elapsedSec);
 void AnimateHay(float elapsedSec);
