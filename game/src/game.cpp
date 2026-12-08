@@ -102,6 +102,7 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 
 
 		ResetWalls(mousePos);
+		ClickPrev(mousePos);
 	}
 }
 
@@ -505,10 +506,10 @@ void DrawButton(Button& button)
 void DrawScore()
 {
 	const Color4f textColor{1.f,1.f,1.f,1.f};
-	UploadText("Score: " + std::to_string(g_Score), 18, g_ScoreTexture, textColor);
+	UploadText("Score: " + std::to_string(g_Score), 18, g_ScoreTextTexture, textColor);
 
 	const Point2f position{g_MainGridRect.left+g_MainGridRect.width, g_MainGridRect.top+g_MainGridRect.height + 20.f};
-	DrawTexture(g_ScoreTexture, position);
+	DrawTexture(g_ScoreTextTexture, position);
 	
 }
 
@@ -538,6 +539,16 @@ void DrawTextAndBtns()
 	DrawScore();
 
 	DrawWallsText();
+	DrawPrevAndNext();
+}
+
+void DrawPrevAndNext()
+{
+	const float marginY{30.f};
+	const float marginX{40.f};
+	
+	DrawTexture(g_PrevButton.texture, Point2f{g_MainGridRect.left,g_MainGridRect.top-marginY});
+	DrawTexture(g_NextButton.texture, Point2f{ g_MainGridRect.left+g_MainGridRect.width-marginX,g_MainGridRect.top - marginY });
 }
 
 void ButtonHover(Button& button, Point2f mousePos)
@@ -568,11 +579,15 @@ void UploadTexts()
 {
 	Color4f blackTextColor{ 0.f,0.f,0.f,1.f };
 	Color4f whiteTextColor{ 1.f,1.f,1.f,1.f };
+	Color4f grayTextColor{ 1.f,1.f,1.f,0.8f };
 
 	UploadText("Submit", 18,g_SubmitButton.texture, blackTextColor);
 	UploadText("Reset", 18, g_ResetButton.texture, blackTextColor);
-	UploadText("Score: 0", 18, g_ScoreTexture, whiteTextColor);
+	UploadText("Score: 0", 18, g_ScoreTextTexture, whiteTextColor);
 	UploadText("Walls: " + std::to_string(CountWalls()) + "/" + std::to_string(g_WallArrSize), 18, g_WallsTextTexture, whiteTextColor);
+	UploadText("< Prev", 16, g_PrevButton.texture, grayTextColor);
+	UploadText("Next >", 16, g_NextButton.texture, grayTextColor);
+
 }
 
 void UploadText(std::string text, int fontSize, utils::Texture& texture, Color4f textColor)
@@ -619,8 +634,18 @@ void DeleteText()
 {
 	DeleteTexture(g_SubmitButton.texture);
 	DeleteTexture(g_ResetButton.texture);
-	DeleteTexture(g_ScoreTexture);
+	DeleteTexture(g_ScoreTextTexture);
 	DeleteTexture(g_WallsTextTexture);
+	DeleteTexture(g_PrevButton.texture);
+	DeleteTexture(g_NextButton.texture);
+}
+
+void ClickPrev(Point2f mousePos)
+{
+	const Rectf rect{ g_PrevButton.position.x,g_PrevButton.position.y, g_PrevButton.texture.width, g_PrevButton.texture.height };
+	if (IsMouseInRect(rect,mousePos)) {
+		std::cout << "Prev clicked\n";
+	}
 }
 
 void ResetWalls(Point2f mousePos)
@@ -638,6 +663,8 @@ void ResetWalls(Point2f mousePos)
 		g_Path[i] = false;
 		g_GridArr[i].hasWall = false;
 	}
+
+	g_Score = 0;
 }
 
 void UpdateLogic(Point2f mousePos)

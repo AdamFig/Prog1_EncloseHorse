@@ -85,10 +85,13 @@ Wall g_WallsArr[g_WallArrSize]{};
 int g_Score{ 0 };
 
 
-utils::Texture g_ScoreTexture{};
+utils::Texture g_ScoreTextTexture{};
 utils::Texture g_WallsTextTexture{};
 Button g_SubmitButton{};
 Button g_ResetButton{};
+Button  g_PrevButton{};
+Button g_NextButton{};
+
 #pragma endregion
 
 #pragma region gameFunctions
@@ -127,16 +130,22 @@ void Dfs(int index);
 void DrawHay();
 void AnimateWalls(float elapsedSec);
 void DrawWalls();
+
+
 void DrawButton(Button& button);
 void DrawScore();
 void DrawTextAndBtns();
+void DrawPrevAndNext();
 void ButtonHover(Button& button, Point2f mousePos);
+void DrawWallsText();
+int CountWalls();
+void DeleteText();
+void ClickPrev(Point2f mousePos);
+
+
 void UpdateScore();
 void UploadTexts();
 void UploadText(std::string text,int fontSize, utils::Texture& texture, Color4f textColor);
-int CountWalls();
-void DrawWallsText();
-void DeleteText();
 void ResetWalls(Point2f mousePos);
 void UpdateLogic(Point2f mousePos);
 #pragma endregion
