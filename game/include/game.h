@@ -36,6 +36,13 @@ struct Hay {  // TODO: Refine this struct and check if everything is needed for 
 	float time{};
 	float frameTime{0.05f};
 };
+struct Button {
+	utils::Texture texture;
+	Point2f position;
+	Rectf rect;
+	Color4f RectColor{ 1.f, 1.f, 1.f, 1.f };
+};
+
 enum class Blocks {
 	ground,
 	grass,
@@ -95,9 +102,7 @@ const float g_FrameTime{0.5f};
 float g_CurrentTime{};
 const int g_TextureCols{ 32 };
 const int g_TextureRows{ 4 };
-const int g_GridArrSize{20*20};
 utils::Texture g_DefaultThemeTexture{};
-Tile g_GridArr[g_GridArrSize]{};
 const Point2f g_CenterPos{g_WindowWidth/2,g_WindowHeight/2};
 float g_GridWidth{ g_WindowWidth / 1.5f };
 float g_GridHeight{ g_WindowHeight / 1.5f };
@@ -118,8 +123,13 @@ Rectf g_HappyHorseSourceRect{};
 bool g_IsHorseClosed{false};
 int g_HorseCol{};
 int g_HorseRow{};
-
-
+utils::Texture g_ScoreTextTexture{};
+utils::Texture g_WallsTextTexture{};
+Button g_SubmitButton{};
+Button g_ResetButton{};
+Button  g_PrevButton{};
+Button g_NextButton{};
+int g_Score{ 0 };
 //Hay g_HayArr[]{};  // TODO: Make the hay array dynamic
 #pragma endregion
 
@@ -153,7 +163,6 @@ void InitGridArr();
 void DrawGrid();
 void UpdateFrame(float elapsedSec);
 void DrawHorse();
-void AddBlock(Blocks colSrc, int rowSrc, int index, bool isWalkable);
 void AddWall(float mouseX, float mouseY);
 void AnimateHorse();
 bool IsMouseInRect(Rectf rect, Point2f mousePos);
@@ -163,4 +172,21 @@ void AnimateWalls(float elapsedSec);
 //void AnimateHay(float elapsedSec);
 void DrawWalls();
 
+
+
+void DrawButton(Button& button);
+void DrawScore();
+void DrawTextAndBtns();
+void DrawPrevAndNext();
+void ButtonHover(Button& button, Point2f mousePos);
+void DrawWallsText();
+int CountWalls();
+void DeleteText();
+void ClickPrev(Point2f mousePos);
+
+
+void UpdateScore();
+void UploadTexts();
+void UploadText(std::string text,int fontSize, utils::Texture& texture, Color4f textColor);
+void ResetWalls(Point2f mousePos);
 #pragma endregion

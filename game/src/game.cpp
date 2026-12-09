@@ -9,6 +9,7 @@ using namespace BlockCodes;
 void Start()
 {
 	InitSpritesheet();
+	UploadTexts();
 	g_TextureBlockWidth = g_DefaultThemeTexture.width / g_TextureCols;
 	g_TextureBlockHeight = g_DefaultThemeTexture.height / g_TextureRows;
 
@@ -27,8 +28,7 @@ void Start()
 		horseHeight
 	};
 
-	LoadLevel(1);
-	// AddBlock(Blocks::bottomLeftWave, 0, GetIndex(10,5,g_Cols), false);
+	LoadLevel(2);
 }
 
 // Draw your game objects here.
@@ -42,9 +42,10 @@ void Draw()
 	}
 	DrawRect(g_GridBorder);
 	
-	 DrawHorse();
-	 DrawWalls();
-
+	DrawHorse();
+	DrawWalls();
+	DrawTextAndBtns();
+	
 	
 }
 
@@ -59,6 +60,7 @@ void Update(float elapsedSec)
 void End()
 {
 	Deletions();
+	DeleteText();
 }
 
 #pragma endregion gameFunctions
@@ -78,6 +80,9 @@ void OnKeyUpEvent(SDL_Keycode key)
 // Called whenever the mouse moves.
 void OnMouseMotionEvent(const SDL_MouseMotionEvent& e)
 {
+	const Point2f mousePos{static_cast<float>(e.x),static_cast<float>(e.y)};
+	ButtonHover(g_SubmitButton, mousePos);
+	ButtonHover(g_ResetButton, mousePos);
 }
 
 // Called once when a mouse button is pressed.
@@ -88,17 +93,23 @@ void OnMouseDownEvent(const SDL_MouseButtonEvent& e)
 // Called once when a mouse button is released.
 void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 {
+	const Point2f mousePos{ static_cast<float>(e.x),static_cast<float>(e.y) };
 	if (e.button == SDL_BUTTON_LEFT) {
 		for (int row{ 0 };row < g_Rows;++row) {
-			for (int col{0};col<g_Cols;++col)
-			{
+			for (int col{ 0 };col < g_Cols;++col) {
 				g_pGrid[row][col].wasVisited = false;
+
 			}
 		}
-
+		ResetWalls(mousePos);
+		ClickPrev(mousePos);
 		AddWall(static_cast<float>(e.x), static_cast<float>(e.y));
 		g_IsPathFound = false;
 		Dfs(g_HorseRow, g_HorseCol);
+
+		if (!g_IsPathFound) {
+			UpdateScore();
+		}
 	}
 }
 
@@ -237,27 +248,28 @@ const int rows{10};
 	const float scaleWidth{ g_GridWidth / g_Cols};
 	const float scaleHeight{ g_GridHeight / g_Cols };
 
-	bool hasBlock;
-
-	if ((level2Arr[rows][cols] == gr) || level2Arr[rows][cols] == fl || level2Arr[rows][cols] == fl)
-	{
-		hasBlock = false;
-	}
-	else
-	{
-		hasBlock = true;
-	}
 
 	g_pGrid = new Tile*[g_Rows];
 	for (int row{ 0 };row < rows;++row) {
 		g_pGrid[row] = new Tile[cols]{};
 		for (int col{ 0 };col < cols; ++col)
 		{
+
+			bool isWalkable;
+			if ((level2Arr[row][col] == gr) || level2Arr[row][col] == fl || level2Arr[row][col] == gs)
+			{
+				isWalkable = true;
+			}
+			else
+			{
+				isWalkable = false;
+			}
+
 			Tile generatedTiles{
 				g_DefaultThemeTexture,
 				Rectf{g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleWidth, scaleHeight },
 				GetBlockSourceRect(level2Arr[row][col]),
-				hasBlock,
+				isWalkable,
 			};
 			g_pGrid[row][col] = generatedTiles;
 		}
@@ -265,7 +277,14 @@ const int rows{10};
 
 
 
-
+	if (g_pWallsArr != nullptr)
+	{
+		delete[] g_pWallsArr;
+	}
+	g_AmtWalls = 20;
+	g_pWallsArr = new Wall[g_AmtWalls];
+	g_HorseCol = 2;
+	g_HorseRow = 2;
 }
 
 void LoadLevel(int level)
@@ -418,21 +437,23 @@ void UpdateFrame(float elapsedSec)
 {
 	if (g_CurrentTime > g_FrameTime)
 	{
-		for (int i{ 0 };i < g_GridArrSize;++i)
+		for (int row{ 0 };row < g_Rows;++row)
 		{
+			for (int col{ 0 };col < g_Cols;++col) {
+				if (g_pGrid[row][col].hasWall) {
+					continue;
+				}
 
-			if (g_GridArr[i].hasWall) {
-				continue;
+				if (g_pGrid[row][col].sourceRect.top == 0.f)
+				{
+					g_pGrid[row][col].sourceRect.top = g_TextureBlockHeight;
+				}
+				else
+				{
+					g_pGrid[row][col].sourceRect.top = 0.f;
+				}
 			}
-
-			if (g_GridArr[i].sourceRect.top == 0.f)
-			{
-				g_GridArr[i].sourceRect.top = g_TextureBlockHeight;
-			}
-			else
-			{
-				g_GridArr[i].sourceRect.top = 0.f;
-			}
+			
 
 		}
 		AnimateHorse();
@@ -442,28 +463,6 @@ void UpdateFrame(float elapsedSec)
 	//AnimateHay(elapsedSec);
 }
 
-void AddBlock(Blocks colSrc, int rowSrc, int index, bool isWalkable)
-{
-	const int col = static_cast<int>(colSrc);
-	 Rectf sourceRect
-	{
-		g_TextureBlockWidth * col,
-		g_TextureBlockHeight* rowSrc,
-		g_TextureBlockWidth,
-		g_TextureBlockHeight
-	};
-
-	Rectf destRect{ g_GridArr[index].destRect };
-
-	Tile block{
-	g_DefaultThemeTexture,
-	destRect,
-	sourceRect,
-	isWalkable
-	};
-
-	g_GridArr[index] = block;
-}
 
 void AddWall(float mouseX, float mouseY)
 {
@@ -494,7 +493,7 @@ void AddWall(float mouseX, float mouseY)
 	for (int i{ 0 };i < g_AmtWalls;++i) {
 		const int row{ g_pWallsArr[i].gridRow };
 		const int col{ g_pWallsArr[i].gridCol };
-		if (row == rowIndex && col== colIndex) {
+		if (row == rowIndex && col == colIndex) {
 			g_pGrid[rowIndex][colIndex].hasWall = false;
 			g_pWallsArr[i].gridCol = -1;
 			g_pWallsArr[i].gridRow = -1;
@@ -502,7 +501,7 @@ void AddWall(float mouseX, float mouseY)
 			g_pWallsArr[i].time = 0;
 			break;
 		}
-		else if(row==-1 && col==-1){
+		else if (row == -1 && col == -1) {
 			g_pGrid[rowIndex][colIndex].hasWall = true;
 			g_pWallsArr[i].gridCol = colIndex;
 			g_pWallsArr[i].gridRow = rowIndex;
@@ -614,7 +613,6 @@ void DrawHay()
 			if (g_pGrid[row][col].wasVisited)
 			{
 				DrawTexture(g_DefaultThemeTexture, g_pGrid[row][col].destRect, haySourceRect);
-
 			}
 		}
 	}
@@ -648,6 +646,193 @@ void AnimateWalls(float elapsedSec)
 		}
 	}
 }
+
+void DrawButton(Button& button)
+{
+	const float width{ button.texture.width*2.f};
+	const float height{ button.texture.height *1.5f };
+
+	button.rect.left = button.position.x - width / 2 + button.texture.width / 2;
+	button.rect.top = button.position.y - height / 2 + button.texture.height / 2;
+	button.rect.width = width;
+	button.rect.height = height;
+
+	SetColor(button.RectColor);
+	FillRect(button.rect);
+	DrawTexture(button.texture, button.position);
+
+}
+
+void DrawScore()
+{
+	const Color4f textColor{1.f,1.f,1.f,1.f};
+	UploadText("Score: " + std::to_string(g_Score), 18, g_ScoreTextTexture, textColor);
+
+	const Point2f position{ g_GridBorder.left+ g_GridBorder.width, g_GridBorder.top+ g_GridBorder.height + 20.f};
+	DrawTexture(g_ScoreTextTexture, position);
+	
+}
+
+void DrawTextAndBtns()
+{
+	const float btnsMargin{ 50.f };
+
+	g_SubmitButton.position = Point2f
+	{
+		g_GridBorder.left + g_GridBorder.width / 2 + btnsMargin,
+		g_GridBorder.top + g_GridBorder.height + btnsMargin
+	};
+
+	g_ResetButton.position = Point2f
+	{
+		g_GridBorder.left + g_GridBorder.width / 2 - btnsMargin,
+		g_GridBorder.top + g_GridBorder.height + btnsMargin
+	};
+
+	DrawButton(
+		g_SubmitButton
+	);
+	DrawButton(
+		g_ResetButton
+	);
+
+	DrawScore();
+
+	DrawWallsText();
+	DrawPrevAndNext();
+}
+
+void DrawPrevAndNext()
+{
+	const float marginY{30.f};
+	const float marginX{40.f};
+	
+	DrawTexture(g_PrevButton.texture, Point2f{ g_GridBorder.left,g_GridBorder.top-marginY});
+	DrawTexture(g_NextButton.texture, Point2f{ g_GridBorder.left+ g_GridBorder.width-marginX,g_GridBorder.top - marginY });
+}
+
+void ButtonHover(Button& button, Point2f mousePos)
+{
+	Color4f defaultColor{ 1.f,1.f,1.f,1.f };
+	Color4f hoverColor{ 0.90f,0.73f,0.03f,1.f };
+
+	if (IsMouseInRect(button.rect, mousePos)) {
+		button.RectColor = hoverColor;
+	}
+	else {
+		button.RectColor = defaultColor;
+	}
+}
+
+void UpdateScore()
+{
+	int score{0};
+	for (int row{ 0 };row < g_Rows;++row) {
+		for (int col{ 0 };col < g_Cols;++col) {
+			if (g_pGrid[row][col].wasVisited) {
+				++score;
+			}
+		}
+	}
+	
+	g_Score = score;
+}
+
+void UploadTexts()
+{
+	Color4f blackTextColor{ 0.f,0.f,0.f,1.f };
+	Color4f whiteTextColor{ 1.f,1.f,1.f,1.f };
+	Color4f grayTextColor{ 1.f,1.f,1.f,0.8f };
+
+	UploadText("Submit", 18,g_SubmitButton.texture, blackTextColor);
+	UploadText("Reset", 18, g_ResetButton.texture, blackTextColor);
+	UploadText("Score: 0", 18, g_ScoreTextTexture, whiteTextColor);
+	UploadText("Walls: " + std::to_string(0) + "/" + std::to_string(g_AmtWalls), 18, g_WallsTextTexture, whiteTextColor);
+	UploadText("< Prev", 16, g_PrevButton.texture, grayTextColor);
+	UploadText("Next >", 16, g_NextButton.texture, grayTextColor);
+
+}
+
+void UploadText(std::string text, int fontSize, utils::Texture& texture, Color4f textColor)
+{
+	const std::string fontPath{ "./Schoolbell-Regular.ttf" };
+	bool hasLoaded{
+	TextureFromString
+		(
+			text,
+			fontPath,
+			fontSize,
+			textColor,
+			texture
+		)
+	};
+
+	if (!hasLoaded) {
+		std::cout << "Failed to load font: " << fontPath << "\n";
+	}
+}
+
+int CountWalls()
+{
+	int count{0};
+	for (int i{ 0 };i < g_AmtWalls;++i) {
+		if (g_pWallsArr[i].gridRow > -1) {
+			++count;
+		}
+	}
+	return count;
+}
+
+void DrawWallsText()
+{
+	const Color4f textColor{ 1.f,1.f,1.f,1.f };
+	const std::string text{"Walls: " + std::to_string(CountWalls()) + "/" + std::to_string(g_AmtWalls)};
+	UploadText(text, 18, g_WallsTextTexture, textColor);
+
+	const Point2f position{ g_GridBorder.left, g_GridBorder.top + g_GridBorder.height + 20.f };
+	DrawTexture(g_WallsTextTexture, position);
+}
+
+void DeleteText()
+{
+	DeleteTexture(g_SubmitButton.texture);
+	DeleteTexture(g_ResetButton.texture);
+	DeleteTexture(g_ScoreTextTexture);
+	DeleteTexture(g_WallsTextTexture);
+	DeleteTexture(g_PrevButton.texture);
+	DeleteTexture(g_NextButton.texture);
+}
+
+void ClickPrev(Point2f mousePos)
+{
+	const Rectf rect{ g_PrevButton.position.x,g_PrevButton.position.y, g_PrevButton.texture.width, g_PrevButton.texture.height };
+	if (IsMouseInRect(rect,mousePos)) {
+		std::cout << "Prev clicked\n";
+	}
+}
+
+void ResetWalls(Point2f mousePos)
+{
+	if (!IsMouseInRect(g_ResetButton.rect, mousePos)) {
+		return;
+	}
+	for (int i{ 0 };i < g_AmtWalls;++i) {
+		g_pWallsArr[i].gridRow = -1;
+		g_pWallsArr[i].gridCol = -1;
+	}
+
+	g_IsPathFound = true;
+	
+	for (int row{ 0 };row < g_Rows;++row) {
+		for (int col{ 0 };col < g_Cols;++col) {
+			g_pGrid[row][col].hasWall = false;
+
+		}
+	}
+
+	g_Score = 0;
+}
+
 
 
 // TODO: Switch out the copied wall stuff for the new hay animations
