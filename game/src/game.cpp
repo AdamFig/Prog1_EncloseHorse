@@ -28,7 +28,7 @@ void Start()
 		horseHeight
 	};
 
-	LoadLevel(1);
+	LoadLevel(2);
 }
 
 // Draw your game objects here.
@@ -248,27 +248,28 @@ const int rows{10};
 	const float scaleWidth{ g_GridWidth / g_Cols};
 	const float scaleHeight{ g_GridHeight / g_Cols };
 
-	bool hasBlock;
-
-	if ((level2Arr[rows][cols] == gr) || level2Arr[rows][cols] == fl || level2Arr[rows][cols] == fl)
-	{
-		hasBlock = false;
-	}
-	else
-	{
-		hasBlock = true;
-	}
 
 	g_pGrid = new Tile*[g_Rows];
 	for (int row{ 0 };row < rows;++row) {
 		g_pGrid[row] = new Tile[cols]{};
 		for (int col{ 0 };col < cols; ++col)
 		{
+
+			bool isWalkable;
+			if ((level2Arr[row][col] == gr) || level2Arr[row][col] == fl || level2Arr[row][col] == gs)
+			{
+				isWalkable = true;
+			}
+			else
+			{
+				isWalkable = false;
+			}
+
 			Tile generatedTiles{
 				g_DefaultThemeTexture,
 				Rectf{g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleWidth, scaleHeight },
 				GetBlockSourceRect(level2Arr[row][col]),
-				hasBlock,
+				isWalkable,
 			};
 			g_pGrid[row][col] = generatedTiles;
 		}
@@ -276,7 +277,14 @@ const int rows{10};
 
 
 
-
+	if (g_pWallsArr != nullptr)
+	{
+		delete[] g_pWallsArr;
+	}
+	g_AmtWalls = 20;
+	g_pWallsArr = new Wall[g_AmtWalls];
+	g_HorseCol = 2;
+	g_HorseRow = 2;
 }
 
 void LoadLevel(int level)
