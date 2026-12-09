@@ -429,25 +429,7 @@ void AnimateFrame(float elapsedSec)
 {
 	if (g_CurrentTime > g_FrameTime)
 	{
-		for (int row{ 0 };row < g_Rows;++row)
-		{
-			for (int col{ 0 };col < g_Cols;++col) {
-				if (g_pGrid[row][col].hasWall) {
-					continue;
-				}
-
-				if (g_pGrid[row][col].sourceRect.top == g_pGrid[row][col].rowAnim*g_TextureBlockHeight)
-				{
-					g_pGrid[row][col].sourceRect.top = (g_pGrid[row][col].rowAnim+1) * g_TextureBlockHeight;
-				}
-				else
-				{
-					g_pGrid[row][col].sourceRect.top = g_pGrid[row][col].rowAnim * g_TextureBlockHeight;
-				}
-			}
-			
-
-		}
+		AnimateBlocks();
 		AnimateHorse();
 		g_CurrentTime = 0.f;
 	}
@@ -475,7 +457,9 @@ void AddWall(float mouseX, float mouseY)
 			}
 		}
 	}
-
+	if (rowIndex == g_HorseRow && colIndex == g_HorseCol) {
+		return;
+	}
 
 	if (rowIndex == -1) {
 		return;
@@ -485,13 +469,13 @@ void AddWall(float mouseX, float mouseY)
 		const int row{ g_pWallsArr[i].gridRow };
 		const int col{ g_pWallsArr[i].gridCol };
 		if (row == rowIndex && col == colIndex) {
-			g_pGrid[rowIndex][colIndex].hasWall = false;
 			UpdateWall(g_pWallsArr[i], -1, -1);
+			g_pGrid[rowIndex][colIndex].hasWall = false;
 			break;
 		}
 		else if (row == -1 && col == -1) {
-			g_pGrid[rowIndex][colIndex].hasWall = true;
 			UpdateWall(g_pWallsArr[i], rowIndex, colIndex);
+			g_pGrid[rowIndex][colIndex].hasWall = true;
 			break;
 		}
 	}
@@ -552,6 +536,7 @@ void Dfs(int row, int col)
 
 void DrawWalls()
 {
+	SelectionSortWalls();
 	for (int i{ 0 };i < g_AmtWalls;++i) {
 		const Rectf wallSourceRect{
 			g_TextureBlockWidth * g_pWallsArr[i].frames,
@@ -913,6 +898,49 @@ void UpdateWall(Wall& wall, int row, int col)
 	wall.gridRow = row;
 	wall.frames = wallStartFrame;
 	wall.time = 0;
+}
+
+void AnimateBlocks()
+{
+	for (int row{ 0 };row < g_Rows;++row)
+	{
+		for (int col{ 0 };col < g_Cols;++col) {
+			if (g_pGrid[row][col].hasWall) {
+				continue;
+			}
+
+			if (g_pGrid[row][col].sourceRect.top == g_pGrid[row][col].rowAnim * g_TextureBlockHeight)
+			{
+				g_pGrid[row][col].sourceRect.top = (g_pGrid[row][col].rowAnim + 1) * g_TextureBlockHeight;
+			}
+			else
+			{
+				g_pGrid[row][col].sourceRect.top = g_pGrid[row][col].rowAnim * g_TextureBlockHeight;
+			}
+		}
+
+
+	}
+}
+
+void SelectionSortWalls()
+{
+	for (int i{ 0 };i < g_AmtWalls;++i) {
+		if (g_pWallsArr[i].gridRow == -1) {
+			break;
+		}
+		for (int j{ i + 1 };j < g_AmtWalls;j++) {
+			if (g_pWallsArr[j].gridRow == -1) {
+				break;
+			}
+
+			if (g_pWallsArr[i].gridRow > g_pWallsArr[j].gridRow) {
+				const Wall helper{g_pWallsArr[i]};
+				g_pWallsArr[i] = g_pWallsArr[j];
+				g_pWallsArr[j] = helper;
+			}
+		}
+	}
 }
 
 

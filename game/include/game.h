@@ -25,7 +25,7 @@ struct Wall {
 	int gridRow{-1};
 	int gridCol{-1};
 	int frames{15};
-	const int maxFrames{20};
+	 int maxFrames{20};
 	float time{};
 	float frameTime{0.05f};
 };
@@ -200,4 +200,6 @@ void ClickSubmit(Point2f mousePos);
 void UpdatePath();
 void ChangeWallsAndHorsePos(int horseRow, int horseCol, int amtWalls);
 void UpdateWall(Wall& wall, int row, int col);
+void AnimateBlocks();
+void SelectionSortWalls();
 #pragma endregion
