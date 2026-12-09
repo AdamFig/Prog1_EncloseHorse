@@ -21,14 +21,14 @@ void Start()
 		horseWidth,
 		horseHeight
 	};
-	g_HappyHorseSourceRect = Rectf{
-		g_TextureBlockWidth * g_HappyHorseInitialCol,
-		horseHeight,
-		horseWidth,
-		horseHeight
-	};
+	//g_HappyHorseSourceRect = Rectf{
+	//	g_TextureBlockWidth * g_HappyHorseInitialCol,
+	//	horseHeight,
+	//	horseWidth,
+	//	horseHeight
+	//};
 
-	LoadLevel(2);
+	LoadLevel(g_Level);
 }
 
 // Draw your game objects here.
@@ -53,7 +53,7 @@ void Draw()
 void Update(float elapsedSec)
 {
 	g_CurrentTime += elapsedSec;
-	UpdateFrame(elapsedSec);
+	AnimateFrame(elapsedSec);
 }
 
 // Delete textures and free other resources here.
@@ -95,20 +95,18 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 {
 	const Point2f mousePos{ static_cast<float>(e.x),static_cast<float>(e.y) };
 	if (e.button == SDL_BUTTON_LEFT) {
-		for (int row{ 0 };row < g_Rows;++row) {
-			for (int col{ 0 };col < g_Cols;++col) {
-				g_pGrid[row][col].wasVisited = false;
-
-			}
-		}
-		ResetWalls(mousePos);
-		ClickPrev(mousePos);
+		const bool prevPath{ g_IsPathFound };
 		AddWall(static_cast<float>(e.x), static_cast<float>(e.y));
-		g_IsPathFound = false;
-		Dfs(g_HorseRow, g_HorseCol);
 
-		if (!g_IsPathFound) {
-			UpdateScore();
+		ClickReset(mousePos);
+		ClickSubmit(mousePos);
+
+		ClickPrevOrNext(mousePos);
+		UpdatePath();
+
+		if (prevPath != g_IsPathFound) {
+			g_HaySourceRect = GetBlockSourceRect(ha);
+
 		}
 	}
 }
@@ -131,6 +129,9 @@ void InitSpritesheet()
 void Deletions()
 {
 	DeleteTexture(g_DefaultThemeTexture);
+	ClearGridArray();
+	delete[] g_pHayArr;
+	g_pHayArr = nullptr;
 }
 
 void ClearGridArray()
@@ -210,19 +211,13 @@ void GenerateLevel1()
 		}
 	}
 
-	if (g_pWallsArr != nullptr)
-	{
-		delete[] g_pWallsArr;
-	}
-	g_AmtWalls = 20;
-	g_pWallsArr = new Wall[g_AmtWalls];
-	g_HorseCol = 10;
-	g_HorseRow = 10;
+	ChangeWallsAndHorsePos(10, 10, 20);
+
 }
 
 void GenerateLevel2()
 {
-const int rows{10};
+	const int rows{10};
 	const int cols{rows};
 
 
@@ -237,7 +232,7 @@ const int rows{10};
 		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, }, // Row 6
 		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, }, // Row 7
 		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, }, // Row 8
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, }, // Row 9
+		{gr, gr, gr, tr, gr, gr, gr, gr, gr, gr, }, // Row 9
 
 	};
 
@@ -271,20 +266,17 @@ const int rows{10};
 				GetBlockSourceRect(level2Arr[row][col]),
 				isWalkable,
 			};
+
+			if (GetBlockSourceRect(level2Arr[row][col]).top != 0) {
+				generatedTiles.rowAnim = 2;
+			}
+
 			g_pGrid[row][col] = generatedTiles;
 		}
 	}
 
 
-
-	if (g_pWallsArr != nullptr)
-	{
-		delete[] g_pWallsArr;
-	}
-	g_AmtWalls = 20;
-	g_pWallsArr = new Wall[g_AmtWalls];
-	g_HorseCol = 2;
-	g_HorseRow = 2;
+	ChangeWallsAndHorsePos(5, 6, 5);
 }
 
 void LoadLevel(int level)
@@ -433,7 +425,7 @@ void DrawGrid()
 	}
 }
 
-void UpdateFrame(float elapsedSec)
+void AnimateFrame(float elapsedSec)
 {
 	if (g_CurrentTime > g_FrameTime)
 	{
@@ -444,13 +436,13 @@ void UpdateFrame(float elapsedSec)
 					continue;
 				}
 
-				if (g_pGrid[row][col].sourceRect.top == 0.f)
+				if (g_pGrid[row][col].sourceRect.top == g_pGrid[row][col].rowAnim*g_TextureBlockHeight)
 				{
-					g_pGrid[row][col].sourceRect.top = g_TextureBlockHeight;
+					g_pGrid[row][col].sourceRect.top = (g_pGrid[row][col].rowAnim+1) * g_TextureBlockHeight;
 				}
 				else
 				{
-					g_pGrid[row][col].sourceRect.top = 0.f;
+					g_pGrid[row][col].sourceRect.top = g_pGrid[row][col].rowAnim * g_TextureBlockHeight;
 				}
 			}
 			
@@ -460,7 +452,7 @@ void UpdateFrame(float elapsedSec)
 		g_CurrentTime = 0.f;
 	}
 	AnimateWalls(elapsedSec);
-	//AnimateHay(elapsedSec);
+	AnimateHay(elapsedSec);
 }
 
 
@@ -485,7 +477,6 @@ void AddWall(float mouseX, float mouseY)
 	}
 
 
-	const int wallStartFrame{ 15 };
 	if (rowIndex == -1) {
 		return;
 	}
@@ -495,18 +486,12 @@ void AddWall(float mouseX, float mouseY)
 		const int col{ g_pWallsArr[i].gridCol };
 		if (row == rowIndex && col == colIndex) {
 			g_pGrid[rowIndex][colIndex].hasWall = false;
-			g_pWallsArr[i].gridCol = -1;
-			g_pWallsArr[i].gridRow = -1;
-			g_pWallsArr[i].frames = wallStartFrame;
-			g_pWallsArr[i].time = 0;
+			UpdateWall(g_pWallsArr[i], -1, -1);
 			break;
 		}
 		else if (row == -1 && col == -1) {
 			g_pGrid[rowIndex][colIndex].hasWall = true;
-			g_pWallsArr[i].gridCol = colIndex;
-			g_pWallsArr[i].gridRow = rowIndex;
-			g_pWallsArr[i].frames = wallStartFrame;
-			g_pWallsArr[i].time = 0;
+			UpdateWall(g_pWallsArr[i], rowIndex, colIndex);
 			break;
 		}
 	}
@@ -560,14 +545,9 @@ void Dfs(int row, int col)
 
 
 
- 	if (g_IsPathFound)
- 	{
- 		DrawTexture(g_pGrid[horseRow][horseCol].texture, destRect, g_HorseSourceRect);
- 	}
- 	else
- 	{
- 		DrawTexture(g_pGrid[horseRow][horseCol].texture, destRect, g_HappyHorseSourceRect);
- 	}
+ 	
+
+	DrawTexture(g_pGrid[horseRow][horseCol].texture, destRect, g_HorseSourceRect);
  }
 
 void DrawWalls()
@@ -596,25 +576,28 @@ void DrawWalls()
 	}
 }
 
+
+
 void DrawHay()
 {
-	const Rectf haySourceRect{
-		g_TextureBlockWidth * 26,
-		0,
-		g_TextureBlockWidth,
-		g_TextureBlockHeight
-	};
 
-	
+	int hayIndex{0};
 	for (int row{ 0 };row < g_Rows;++row)
 	{
 		for (int col{ 0 };col < g_Cols; ++col)
 		{
 			if (g_pGrid[row][col].wasVisited)
 			{
-				DrawTexture(g_DefaultThemeTexture, g_pGrid[row][col].destRect, haySourceRect);
+				//DrawTexture(g_DefaultThemeTexture, g_pGrid[row][col].destRect, haySourceRect);
+				g_pHayArr[hayIndex] = g_pGrid[row][col].destRect;
+				++hayIndex;
 			}
 		}
+	}
+	g_HaySize = hayIndex;
+
+	for (int i{ 0 };i < g_HaySize;++i) {
+		DrawTexture(g_DefaultThemeTexture, g_pHayArr[i], g_HaySourceRect);
 	}
 }
 #pragma endregion
@@ -622,8 +605,11 @@ void DrawHay()
 #pragma region AnimationFunctions
 void AnimateHorse()
 {
-	const float maxX{ g_TextureBlockWidth * (g_HorseInitialCol+1)};
-	if (g_HorseSourceRect.left < maxX) {
+	int horseInitialCol{ g_HorseInitialCol };
+
+
+	const float maxLeft{ g_TextureBlockWidth * (horseInitialCol +1)};
+	if (g_HorseSourceRect.left < maxLeft) {
 		g_HorseSourceRect.left += g_HorseSourceRect.width;
 	}
 	else {
@@ -657,7 +643,12 @@ void DrawButton(Button& button)
 	button.rect.width = width;
 	button.rect.height = height;
 
-	SetColor(button.RectColor);
+	Color4f color{ button.RectColor };
+	if (!button.isActive) {
+		color.a = 0.5f;
+	}
+
+	SetColor(color);
 	FillRect(button.rect);
 	DrawTexture(button.texture, button.position);
 
@@ -704,15 +695,18 @@ void DrawTextAndBtns()
 
 void DrawPrevAndNext()
 {
-	const float marginY{30.f};
-	const float marginX{40.f};
 	
-	DrawTexture(g_PrevButton.texture, Point2f{ g_GridBorder.left,g_GridBorder.top-marginY});
-	DrawTexture(g_NextButton.texture, Point2f{ g_GridBorder.left+ g_GridBorder.width-marginX,g_GridBorder.top - marginY });
+	
+	DrawTexture(g_PrevButton.texture, g_PrevButton.position);
+	DrawTexture(g_NextButton.texture, g_NextButton.position);
 }
 
 void ButtonHover(Button& button, Point2f mousePos)
 {
+	if (!button.isActive) {
+		return;
+	}
+
 	Color4f defaultColor{ 1.f,1.f,1.f,1.f };
 	Color4f hoverColor{ 0.90f,0.73f,0.03f,1.f };
 
@@ -750,6 +744,13 @@ void UploadTexts()
 	UploadText("Walls: " + std::to_string(0) + "/" + std::to_string(g_AmtWalls), 18, g_WallsTextTexture, whiteTextColor);
 	UploadText("< Prev", 16, g_PrevButton.texture, grayTextColor);
 	UploadText("Next >", 16, g_NextButton.texture, grayTextColor);
+
+	g_SubmitButton.isActive = false;
+
+	const float marginY{ 30.f };
+	const float marginX{ 40.f };
+	g_PrevButton.position = Point2f{ g_GridBorder.left,g_GridBorder.top - marginY };
+	g_NextButton.position = Point2f{ g_GridBorder.left + g_GridBorder.width - marginX,g_GridBorder.top - marginY };
 
 }
 
@@ -803,15 +804,31 @@ void DeleteText()
 	DeleteTexture(g_NextButton.texture);
 }
 
-void ClickPrev(Point2f mousePos)
+void ClickPrevOrNext(Point2f mousePos)
 {
-	const Rectf rect{ g_PrevButton.position.x,g_PrevButton.position.y, g_PrevButton.texture.width, g_PrevButton.texture.height };
-	if (IsMouseInRect(rect,mousePos)) {
-		std::cout << "Prev clicked\n";
+	const Rectf prevRect{ g_PrevButton.position.x,g_PrevButton.position.y, g_PrevButton.texture.width, g_PrevButton.texture.height };
+	const Rectf nextRect{ g_NextButton.position.x,g_NextButton.position.y, g_NextButton.texture.width, g_NextButton.texture.height };
+	if (IsMouseInRect(prevRect,mousePos)) {
+		if (g_Level-1 < 1) {
+			return;
+		}
+		--g_Level;
+
+		LoadLevel(g_Level);
 	}
+	if (IsMouseInRect(nextRect, mousePos)) {
+		if (g_Level + 1 > g_LevelCount) {
+			return;
+		}
+		++g_Level;
+		LoadLevel(g_Level);
+	}
+
 }
 
-void ResetWalls(Point2f mousePos)
+
+
+void ClickReset(Point2f mousePos)
 {
 	if (!IsMouseInRect(g_ResetButton.rect, mousePos)) {
 		return;
@@ -833,29 +850,99 @@ void ResetWalls(Point2f mousePos)
 	g_Score = 0;
 }
 
+void ClickSubmit(Point2f mousePos)
+{
+	if (!IsMouseInRect(g_SubmitButton.rect, mousePos) || g_IsPathFound) {
+		return;
+	}
+
+	std::cout << "Clicked submit\n"; //TODO: implement submit 
+}
+
+void UpdatePath()
+{
+	for (int row{ 0 };row < g_Rows;++row) {
+		for (int col{ 0 };col < g_Cols;++col) {
+			g_pGrid[row][col].wasVisited = false;
+
+		}
+	}
+
+	g_IsPathFound = false;
+	Dfs(g_HorseRow, g_HorseCol);
+	g_Score = 0;
+
+	if (!g_IsPathFound) {
+		UpdateScore();
+		g_SubmitButton.isActive = true;
+	}
+	else {
+		g_SubmitButton.isActive = false;
+	}
+}
+
+void ChangeWallsAndHorsePos(int horseRow, int horseCol, int amtWalls)
+{
+	if (g_pWallsArr != nullptr)
+	{
+		delete[] g_pWallsArr;
+	}
+	g_AmtWalls = amtWalls;
+	g_pWallsArr = new Wall[g_AmtWalls];
+	g_HorseCol = horseCol;
+	g_HorseRow = horseRow;
+
+	if (g_pHayArr != nullptr) {
+		delete[] g_pHayArr;
+	}
+	g_pHayArr = new Rectf[g_Rows * g_Cols];
+	g_HaySourceRect =
+		Rectf{
+			g_TextureBlockWidth * 19,
+			0,
+			g_TextureBlockWidth,
+			g_TextureBlockHeight
+	};
+}
+
+void UpdateWall(Wall& wall, int row, int col)
+{
+	const int wallStartFrame{ 15 };
+
+	wall.gridCol = col;
+	wall.gridRow = row;
+	wall.frames = wallStartFrame;
+	wall.time = 0;
+}
 
 
-// TODO: Switch out the copied wall stuff for the new hay animations
-//void AnimateHay(float elapsedSec)
-//{
-//	float animationSpeed{0.1f};
-//
-//	for (int i{ 0 };i < 20;++i) {
-//		Hay hay{ g_HayArr[i] };
-//		if (hay.gridArrIndex == -1) {
-//			continue;
-//		}
-//		g_HayArr[i].time += elapsedSec * animationSpeed;
-//
-//		if(hay.frames >= hay.maxFrames){
-//			continue;
-//		}
-//		if (hay.time >= hay.frameTime) {
-//			++g_HayArr[i].frames;
-//			g_HayArr[i].time = 0.f;
-//		}
-//	}
-//}
+
+
+
+void AnimateHay(float elapsedSec)
+{
+	
+	float frameTime{0.09f};
+	const int hayMaxFrame{ 26 };
+	const int grownHayFrame{23};
+
+	g_HayTime += elapsedSec;
+	if (g_HaySourceRect.left >= grownHayFrame * g_TextureBlockWidth) {
+		frameTime = 0.5f;
+	}
+
+	if (g_HayTime < frameTime) {
+		return;
+	}
+
+	for (int i{ 0 };i < g_HaySize;++i) {
+		g_HaySourceRect.left+=g_TextureBlockWidth;
+		if (g_HaySourceRect.left >= hayMaxFrame *g_TextureBlockWidth) {
+			g_HaySourceRect.left = g_TextureBlockWidth * grownHayFrame;
+		}
+	}
+	g_HayTime = 0;
+}
 #pragma endregion
 
 #pragma endregion

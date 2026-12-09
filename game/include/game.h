@@ -18,6 +18,7 @@ struct Tile {
 	bool isWalkable{ false };
 	bool hasWall{ false };
 	bool wasVisited{false};
+	int rowAnim{0};
 };
 
 struct Wall {
@@ -30,17 +31,19 @@ struct Wall {
 };
 
 struct Hay {  // TODO: Refine this struct and check if everything is needed for hay
-	int gridArrIndex{-1};
-	int frames{15};
-	const int maxFrames{20};
+	int frames{18};
+	const int maxFrames{26};
 	float time{};
 	float frameTime{0.05f};
 };
+
+
 struct Button {
 	utils::Texture texture;
 	Point2f position;
 	Rectf rect;
 	Color4f RectColor{ 1.f, 1.f, 1.f, 1.f };
+	bool isActive{ true };
 };
 
 enum class Blocks {
@@ -98,6 +101,13 @@ int g_AmtWalls{20}; // Amount of walls
 Wall* g_pWallsArr{nullptr};
 
 
+Rectf* g_pHayArr{ nullptr };
+int g_HaySize{0};
+Rectf g_HaySourceRect{};
+float g_HayTime{};
+int g_Level{1};
+const int g_LevelCount{ 2 };
+
 const float g_FrameTime{0.5f};
 float g_CurrentTime{};
 const int g_TextureCols{ 32 };
@@ -117,10 +127,9 @@ Rectf g_GridBorder
 };
 const Color4f g_BorderColor{ 1.f, 1.f, 1.f, 0.1f };
 int g_HorseInitialCol{27};
-int g_HappyHorseInitialCol{23};
+//int g_HappyHorseInitialCol{23};
 Rectf g_HorseSourceRect{};
-Rectf g_HappyHorseSourceRect{};
-bool g_IsHorseClosed{false};
+//Rectf g_HappyHorseSourceRect{};
 int g_HorseCol{};
 int g_HorseRow{};
 utils::Texture g_ScoreTextTexture{};
@@ -161,7 +170,7 @@ Rectf GetBlockSourceRect(Blocks blockType);
 void DrawEmptyBlockTexture(utils::Texture texture, Point2f position);
 void InitGridArr();
 void DrawGrid();
-void UpdateFrame(float elapsedSec);
+void AnimateFrame(float elapsedSec);
 void DrawHorse();
 void AddWall(float mouseX, float mouseY);
 void AnimateHorse();
@@ -169,9 +178,8 @@ bool IsMouseInRect(Rectf rect, Point2f mousePos);
 void Dfs(int row, int col);
 void DrawHay();
 void AnimateWalls(float elapsedSec);
-//void AnimateHay(float elapsedSec);
+void AnimateHay(float elapsedSec);
 void DrawWalls();
-
 
 
 void DrawButton(Button& button);
@@ -182,11 +190,14 @@ void ButtonHover(Button& button, Point2f mousePos);
 void DrawWallsText();
 int CountWalls();
 void DeleteText();
-void ClickPrev(Point2f mousePos);
-
+void ClickPrevOrNext(Point2f mousePos);
 
 void UpdateScore();
 void UploadTexts();
 void UploadText(std::string text,int fontSize, utils::Texture& texture, Color4f textColor);
-void ResetWalls(Point2f mousePos);
+void ClickReset(Point2f mousePos);
+void ClickSubmit(Point2f mousePos);
+void UpdatePath();
+void ChangeWallsAndHorsePos(int horseRow, int horseCol, int amtWalls);
+void UpdateWall(Wall& wall, int row, int col);
 #pragma endregion
