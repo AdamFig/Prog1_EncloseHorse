@@ -12,7 +12,6 @@ float g_WindowHeight{ 800.f };
 
 #pragma region myStructs
 struct Tile {
-	utils::Texture texture; // TODO: so far all variables of type Tile have used the same texture, so can we delete this?
 	Rectf destRect;
 	Rectf sourceRect;
 	bool isWalkable{ false };
@@ -114,6 +113,7 @@ const int g_TextureCols{ 32 };
 const int g_TextureRows{ 4 };
 utils::Texture g_DefaultThemeTexture{};
 const Point2f g_CenterPos{g_WindowWidth/2,g_WindowHeight/2};
+Point2f g_ResultWindowClosePosition{};
 float g_GridWidth{ g_WindowWidth / 1.5f };
 float g_GridHeight{ g_WindowHeight / 1.5f };
 float g_TextureBlockWidth{};
@@ -139,7 +139,15 @@ Button g_ResetButton{};
 Button  g_PrevButton{};
 Button g_NextButton{};
 int g_Score{ 0 };
-//Hay g_HayArr[]{};  // TODO: Make the hay array dynamic
+bool g_IsSubmitted{false};
+int g_OptimalScore{0};
+
+utils::Texture g_ResultWindowYourScoreText{};
+utils::Texture g_ResultWindowScoreText{};
+utils::Texture g_ResultWindowCloseText{};
+utils::Texture g_ResultWindowOptimalScoreText{};
+utils::Texture g_ResultWindowOptimalScore{};
+
 #pragma endregion
 
 #pragma region gameFunctions
@@ -158,7 +166,6 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 #pragma endregion inputHandling
 
 #pragma region myFunctionDeclarations
-int RandomNumber (int min, int max);
 void InitSpritesheet();
 void Deletions();
 void ClearGridArray();
@@ -198,8 +205,9 @@ void UploadText(std::string text,int fontSize, utils::Texture& texture, Color4f 
 void ClickReset(Point2f mousePos);
 void ClickSubmit(Point2f mousePos);
 void UpdatePath();
-void ChangeWallsAndHorsePos(int horseRow, int horseCol, int amtWalls);
+void ChangeWallsAndHorsePos(int horseRow, int horseCol, int amtWalls, int optimalScore);
 void UpdateWall(Wall& wall, int row, int col);
 void AnimateBlocks();
 void SelectionSortWalls();
+void DrawResultWindow();
 #pragma endregion

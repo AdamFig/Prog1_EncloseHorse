@@ -45,7 +45,7 @@ void Draw()
 	DrawHorse();
 	DrawWalls();
 	DrawTextAndBtns();
-	
+	DrawResultWindow();
 	
 }
 
@@ -60,7 +60,6 @@ void Update(float elapsedSec)
 void End()
 {
 	Deletions();
-	DeleteText();
 }
 
 #pragma endregion gameFunctions
@@ -95,6 +94,22 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 {
 	const Point2f mousePos{ static_cast<float>(e.x),static_cast<float>(e.y) };
 	if (e.button == SDL_BUTTON_LEFT) {
+		if (g_IsSubmitted) {
+			const Rectf closeWindowRect
+			{	g_ResultWindowClosePosition.x, 
+				g_ResultWindowClosePosition.y, 
+				g_ResultWindowCloseText.width, 
+				g_ResultWindowCloseText.height 
+			};
+
+			if (IsMouseInRect(closeWindowRect, mousePos)) {
+				g_IsSubmitted = false;
+			}
+
+
+			return;
+		}
+
 		const bool prevPath{ g_IsPathFound };
 		AddWall(static_cast<float>(e.x), static_cast<float>(e.y));
 
@@ -114,10 +129,6 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 #pragma endregion inputHandling
 
 #pragma region myFunctionDefinitions
-int RandomNumber (const int min, const int max)
-{
-	return std::rand() % (max - min + 1) + min;
-}
 
 #pragma region TextureFunctions
 void InitSpritesheet()
@@ -130,6 +141,7 @@ void Deletions()
 {
 	DeleteTexture(g_DefaultThemeTexture);
 	ClearGridArray();
+	DeleteText();
 	delete[] g_pHayArr;
 	g_pHayArr = nullptr;
 }
@@ -202,7 +214,6 @@ void GenerateLevel1()
 			}
 
 			Tile generatedTiles{
-				g_DefaultThemeTexture,
 				Rectf{g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleWidth, scaleHeight },
 				GetBlockSourceRect(level1Arr[row][col]),
 				isWalkable,
@@ -211,7 +222,7 @@ void GenerateLevel1()
 		}
 	}
 
-	ChangeWallsAndHorsePos(10, 10, 20);
+	ChangeWallsAndHorsePos(10, 10, 20, 100);
 
 }
 
@@ -261,7 +272,6 @@ void GenerateLevel2()
 			}
 
 			Tile generatedTiles{
-				g_DefaultThemeTexture,
 				Rectf{g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleWidth, scaleHeight },
 				GetBlockSourceRect(level2Arr[row][col]),
 				isWalkable,
@@ -276,11 +286,12 @@ void GenerateLevel2()
 	}
 
 
-	ChangeWallsAndHorsePos(5, 6, 5);
+	ChangeWallsAndHorsePos(5, 6, 5, 100);
 }
 
 void LoadLevel(int level)
 {
+	g_IsSubmitted = false;
 	if (g_pGrid != nullptr)
 	{
 		ClearGridArray();
@@ -418,7 +429,7 @@ void DrawGrid()
 	{
 		for (int col{ 0 };col < g_Cols; ++col)
 		{
-			DrawTexture(g_pGrid[row][col].texture, g_pGrid[row][col].destRect, g_pGrid[row][col].sourceRect);
+			DrawTexture(g_DefaultThemeTexture, g_pGrid[row][col].destRect, g_pGrid[row][col].sourceRect);
 			SetColor(g_BorderColor);
 			DrawRect(g_pGrid[row][col].destRect);
 		}
@@ -531,7 +542,7 @@ void Dfs(int row, int col)
 
  	
 
-	DrawTexture(g_pGrid[horseRow][horseCol].texture, destRect, g_HorseSourceRect);
+	DrawTexture(g_DefaultThemeTexture, destRect, g_HorseSourceRect);
  }
 
 void DrawWalls()
@@ -719,16 +730,24 @@ void UpdateScore()
 
 void UploadTexts()
 {
-	Color4f blackTextColor{ 0.f,0.f,0.f,1.f };
-	Color4f whiteTextColor{ 1.f,1.f,1.f,1.f };
-	Color4f grayTextColor{ 1.f,1.f,1.f,0.8f };
+	Color4f blackColor{ 0.f,0.f,0.f,1.f };
+	Color4f whiteColor{ 1.f,1.f,1.f,1.f };
+	Color4f grayColor{ 1.f,1.f,1.f,0.8f };
+	const int defaultFontSize{18};
+	const int defaultSmallFontSize{16};
+	const int scoreFontSize{30};
 
-	UploadText("Submit", 18,g_SubmitButton.texture, blackTextColor);
-	UploadText("Reset", 18, g_ResetButton.texture, blackTextColor);
-	UploadText("Score: 0", 18, g_ScoreTextTexture, whiteTextColor);
-	UploadText("Walls: " + std::to_string(0) + "/" + std::to_string(g_AmtWalls), 18, g_WallsTextTexture, whiteTextColor);
-	UploadText("< Prev", 16, g_PrevButton.texture, grayTextColor);
-	UploadText("Next >", 16, g_NextButton.texture, grayTextColor);
+	UploadText("Submit", defaultFontSize,g_SubmitButton.texture, blackColor);
+	UploadText("Reset", defaultFontSize, g_ResetButton.texture, blackColor);
+	UploadText("Score: 0", defaultFontSize, g_ScoreTextTexture, whiteColor);
+	UploadText("Walls: " + std::to_string(0) + "/" + std::to_string(g_AmtWalls), 18, g_WallsTextTexture, whiteColor);
+	UploadText("< Prev", defaultSmallFontSize, g_PrevButton.texture, grayColor);
+	UploadText("Next >", defaultSmallFontSize, g_NextButton.texture, grayColor);
+	UploadText("YOUR SCORE", scoreFontSize, g_ResultWindowYourScoreText, blackColor);
+	UploadText("0", scoreFontSize, g_ResultWindowScoreText, blackColor);
+	UploadText("x", 40, g_ResultWindowCloseText, whiteColor);
+	UploadText("optimal score", defaultSmallFontSize, g_ResultWindowOptimalScoreText, blackColor);
+	UploadText("0", scoreFontSize, g_ResultWindowOptimalScore, blackColor);
 
 	g_SubmitButton.isActive = false;
 
@@ -787,6 +806,11 @@ void DeleteText()
 	DeleteTexture(g_WallsTextTexture);
 	DeleteTexture(g_PrevButton.texture);
 	DeleteTexture(g_NextButton.texture);
+	DeleteTexture(g_ResultWindowYourScoreText);
+	DeleteTexture(g_ResultWindowScoreText);
+	DeleteTexture(g_ResultWindowCloseText);
+	DeleteTexture(g_ResultWindowOptimalScoreText);
+	DeleteTexture(g_ResultWindowOptimalScore);
 }
 
 void ClickPrevOrNext(Point2f mousePos)
@@ -840,8 +864,7 @@ void ClickSubmit(Point2f mousePos)
 	if (!IsMouseInRect(g_SubmitButton.rect, mousePos) || g_IsPathFound) {
 		return;
 	}
-
-	std::cout << "Clicked submit\n"; //TODO: implement submit 
+	g_IsSubmitted = true;
 }
 
 void UpdatePath()
@@ -866,12 +889,14 @@ void UpdatePath()
 	}
 }
 
-void ChangeWallsAndHorsePos(int horseRow, int horseCol, int amtWalls)
+void ChangeWallsAndHorsePos(int horseRow, int horseCol, int amtWalls, int optimalScore)
 {
 	if (g_pWallsArr != nullptr)
 	{
 		delete[] g_pWallsArr;
 	}
+	g_OptimalScore = optimalScore;
+
 	g_AmtWalls = amtWalls;
 	g_pWallsArr = new Wall[g_AmtWalls];
 	g_HorseCol = horseCol;
@@ -941,6 +966,42 @@ void SelectionSortWalls()
 			}
 		}
 	}
+}
+
+void DrawResultWindow()
+{
+	if (!g_IsSubmitted) {
+		return;
+	}
+	SetColor(0.f, 0.f, 0.f, 0.3f);
+	const float width{400.f};
+	const float height{500.f};
+	const Color4f blackColor{ 0.f,0.f,0.f,1.f };
+	FillRect(0, 0, g_WindowWidth, g_WindowHeight);
+	SetColor(1.f, 1.f, 1.f, 1.f);
+	FillRect(g_CenterPos.x - width/2, g_CenterPos.y-height/2, width, height);
+
+	const Point2f yourScoreTextPosition{g_CenterPos.x- g_ResultWindowYourScoreText.width/2, g_CenterPos.y - height/4};
+	DrawTexture(g_ResultWindowYourScoreText, yourScoreTextPosition);
+
+	UploadText(std::to_string(g_Score), 52, g_ResultWindowScoreText, blackColor);
+	const Point2f scoreTextPosition{ g_CenterPos.x-g_ResultWindowScoreText.width/2, g_CenterPos.y - height / 5};
+	DrawTexture(g_ResultWindowScoreText, scoreTextPosition);
+
+	const float marginY{ 50.f };
+	g_ResultWindowClosePosition.x = g_CenterPos.x + width/2;
+	g_ResultWindowClosePosition.y = g_CenterPos.y - height/2 - marginY;
+	DrawTexture(g_ResultWindowCloseText, g_ResultWindowClosePosition);
+
+	const Point2f optimalScoreTextPosition{ g_CenterPos.x - g_ResultWindowOptimalScoreText.width / 2, g_CenterPos.y + marginY };
+	DrawTexture(g_ResultWindowOptimalScoreText, optimalScoreTextPosition);
+
+	
+	UploadText(std::to_string(g_OptimalScore), 24, g_ResultWindowOptimalScore, blackColor);
+	const Point2f optimalScorePosition{ g_CenterPos.x - g_ResultWindowOptimalScore.width / 2, g_CenterPos.y + marginY*1.8f };
+	DrawTexture(g_ResultWindowOptimalScore, optimalScorePosition);
+
+
 }
 
 
