@@ -21,12 +21,12 @@ void Start()
 		horseWidth,
 		horseHeight
 	};
-	//g_HappyHorseSourceRect = Rectf{
-	//	g_TextureBlockWidth * g_HappyHorseInitialCol,
-	//	horseHeight,
-	//	horseWidth,
-	//	horseHeight
-	//};
+	g_HappyHorseSourceRect = Rectf{
+		g_TextureBlockWidth * g_HappyHorseInitialCol,
+		horseHeight,
+		horseWidth,
+		horseHeight
+	};
 
 	LoadLevel(g_Level);
 }
@@ -441,7 +441,14 @@ void AnimateFrame(float elapsedSec)
 	if (g_CurrentTime > g_FrameTime)
 	{
 		AnimateBlocks();
-		AnimateHorse();
+		if (g_IsPathFound)
+		{
+			AnimateHorse(g_HorseSourceRect, g_HappyHorseInitialCol);
+		}
+		else
+		{
+			AnimateHorse(g_HappyHorseSourceRect, g_HappyHorseInitialCol);
+		}
 		g_CurrentTime = 0.f;
 	}
 	AnimateWalls(elapsedSec);
@@ -530,17 +537,21 @@ void Dfs(int row, int col)
 #pragma region DrawFunctions
  void DrawHorse()
  {
- 	int horseRow{g_HorseRow};
- 	int horseCol{g_HorseCol};
-
  	const float horseScale{5.f};
- 	Rectf destRect = g_pGrid[horseRow][horseCol].destRect;
+ 	Rectf destRect = g_pGrid[g_HorseRow][g_HorseCol].destRect;
  	destRect.width += horseScale;
  	destRect.height += horseScale;
 
 
 
- 	
+	if (g_IsPathFound)
+	{
+		DrawTexture(g_DefaultThemeTexture, destRect, g_HorseSourceRect);
+	}
+	else
+	{
+		DrawTexture(g_DefaultThemeTexture, destRect, g_HappyHorseSourceRect);
+	}
 
 	DrawTexture(g_DefaultThemeTexture, destRect, g_HorseSourceRect);
  }
@@ -572,8 +583,6 @@ void DrawWalls()
 	}
 }
 
-
-
 void DrawHay()
 {
 
@@ -599,19 +608,28 @@ void DrawHay()
 #pragma endregion
 
 #pragma region AnimationFunctions
-void AnimateHorse()
+void AnimateHorse(Rectf& horseRect, int horseInitialCol)
 {
-	int horseInitialCol{ g_HorseInitialCol };
-
+	if (g_IsPathFound)
+	{
+		horseInitialCol = g_HorseInitialCol;
+		horseRect = g_HorseSourceRect;
+	}
+	else
+	{
+		horseInitialCol = g_HappyHorseInitialCol;
+		horseRect = g_HappyHorseSourceRect;
+	}
 
 	const float maxLeft{ g_TextureBlockWidth * (horseInitialCol +1)};
-	if (g_HorseSourceRect.left < maxLeft) {
-		g_HorseSourceRect.left += g_HorseSourceRect.width;
+	if (horseRect.left < maxLeft) {
+		horseRect.left += horseRect.width;
 	}
 	else {
-		g_HorseSourceRect.left -= g_HorseSourceRect.width;
+		horseRect.left -= horseRect.width;
 	}
 }
+
 
 void AnimateWalls(float elapsedSec)
 {
@@ -730,24 +748,24 @@ void UpdateScore()
 
 void UploadTexts()
 {
-	Color4f blackColor{ 0.f,0.f,0.f,1.f };
-	Color4f whiteColor{ 1.f,1.f,1.f,1.f };
-	Color4f grayColor{ 1.f,1.f,1.f,0.8f };
+	Color4f black{ 0.f,0.f,0.f,1.f };
+	Color4f white{ 1.f,1.f,1.f,1.f };
+	Color4f gray{ 1.f,1.f,1.f,0.8f };
 	const int defaultFontSize{18};
 	const int defaultSmallFontSize{16};
 	const int scoreFontSize{30};
 
-	UploadText("Submit", defaultFontSize,g_SubmitButton.texture, blackColor);
-	UploadText("Reset", defaultFontSize, g_ResetButton.texture, blackColor);
-	UploadText("Score: 0", defaultFontSize, g_ScoreTextTexture, whiteColor);
-	UploadText("Walls: " + std::to_string(0) + "/" + std::to_string(g_AmtWalls), 18, g_WallsTextTexture, whiteColor);
-	UploadText("< Prev", defaultSmallFontSize, g_PrevButton.texture, grayColor);
-	UploadText("Next >", defaultSmallFontSize, g_NextButton.texture, grayColor);
-	UploadText("YOUR SCORE", scoreFontSize, g_ResultWindowYourScoreText, blackColor);
-	UploadText("0", scoreFontSize, g_ResultWindowScoreText, blackColor);
-	UploadText("x", 40, g_ResultWindowCloseText, whiteColor);
-	UploadText("optimal score", defaultSmallFontSize, g_ResultWindowOptimalScoreText, blackColor);
-	UploadText("0", scoreFontSize, g_ResultWindowOptimalScore, blackColor);
+	UploadText("Submit", defaultFontSize,g_SubmitButton.texture, black);
+	UploadText("Reset", defaultFontSize, g_ResetButton.texture, black);
+	UploadText("Score: 0", defaultFontSize, g_ScoreTextTexture, white);
+	UploadText("Walls: " + std::to_string(0) + "/" + std::to_string(g_AmtWalls), 18, g_WallsTextTexture, white);
+	UploadText("< Prev", defaultSmallFontSize, g_PrevButton.texture, gray);
+	UploadText("Next >", defaultSmallFontSize, g_NextButton.texture, gray);
+	UploadText("YOUR SCORE", scoreFontSize, g_ResultWindowYourScoreText, black);
+	UploadText("0", scoreFontSize, g_ResultWindowScoreText, black);
+	UploadText("x", 40, g_ResultWindowCloseText, white);
+	UploadText("optimal score", defaultSmallFontSize, g_ResultWindowOptimalScoreText, black);
+	UploadText("0", scoreFontSize, g_ResultWindowOptimalScore, black);
 
 	g_SubmitButton.isActive = false;
 
@@ -779,10 +797,10 @@ void UploadText(std::string text, int fontSize, utils::Texture& texture, Color4f
 
 int CountWalls()
 {
-	int count{0};
+	int count{g_AmtWalls};
 	for (int i{ 0 };i < g_AmtWalls;++i) {
 		if (g_pWallsArr[i].gridRow > -1) {
-			++count;
+			--count;
 		}
 	}
 	return count;
@@ -996,7 +1014,7 @@ void DrawResultWindow()
 	const Point2f optimalScoreTextPosition{ g_CenterPos.x - g_ResultWindowOptimalScoreText.width / 2, g_CenterPos.y + marginY };
 	DrawTexture(g_ResultWindowOptimalScoreText, optimalScoreTextPosition);
 
-	
+
 	UploadText(std::to_string(g_OptimalScore), 24, g_ResultWindowOptimalScore, blackColor);
 	const Point2f optimalScorePosition{ g_CenterPos.x - g_ResultWindowOptimalScore.width / 2, g_CenterPos.y + marginY*1.8f };
 	DrawTexture(g_ResultWindowOptimalScore, optimalScorePosition);

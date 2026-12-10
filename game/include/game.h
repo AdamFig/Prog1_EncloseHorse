@@ -29,14 +29,6 @@ struct Wall {
 	float frameTime{0.05f};
 };
 
-struct Hay {  // TODO: Refine this struct and check if everything is needed for hay
-	int frames{18};
-	const int maxFrames{26};
-	float time{};
-	float frameTime{0.05f};
-};
-
-
 struct Button {
 	utils::Texture texture;
 	Point2f position;
@@ -127,9 +119,9 @@ Rectf g_GridBorder
 };
 const Color4f g_BorderColor{ 1.f, 1.f, 1.f, 0.1f };
 int g_HorseInitialCol{27};
-//int g_HappyHorseInitialCol{23};
+int g_HappyHorseInitialCol{23};
 Rectf g_HorseSourceRect{};
-//Rectf g_HappyHorseSourceRect{};
+Rectf g_HappyHorseSourceRect{};
 int g_HorseCol{};
 int g_HorseRow{};
 utils::Texture g_ScoreTextTexture{};
@@ -180,7 +172,7 @@ void DrawGrid();
 void AnimateFrame(float elapsedSec);
 void DrawHorse();
 void AddWall(float mouseX, float mouseY);
-void AnimateHorse();
+void AnimateHorse(Rectf& horseRect, int horseInitialCol);
 bool IsMouseInRect(Rectf rect, Point2f mousePos);
 void Dfs(int row, int col);
 void DrawHay();
