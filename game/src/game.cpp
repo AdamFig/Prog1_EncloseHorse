@@ -289,6 +289,69 @@ void GenerateLevel2()
 	ChangeWallsAndHorsePos(5, 6, 5, 100);
 }
 
+void GenerateLevel3() {
+	const int rows{ 12 };
+	const int cols{ rows };
+
+
+	Blocks level2Arr[rows][cols]
+	{	//  0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  17  18  19
+		{ gr, gr, sw, gr, gr, sw, gs, gr, gr, gs,gr, gr }, // Row 0
+		{ sw, gr, gr, tl, re, gr, tl, tw, tw, re,gr, te }, // Row 1
+		{ gr, sw, gr, lw, gr, gr, be, gr, lw, gr,gr, be }, // Row 2
+		{ gr, gs, gr, be, gr, sw, gr, gr, be, gr,gr, gr }, // Row 3
+		{ sw, gr, gr, gr, gr, gr, gr, gs, gr, gr,te, gr }, // Row 4
+		{ gr, gr, tl, tw, re, gr, gr, te, gr, le,rw, gr }, // Row 5
+		{ le, tw, wt, br, gr, gr, gr, be, gr, gr,rw, gr }, // Row 6
+		{ gr, gr, rw, gs, gs, sw, gr, gr, gr, gr,bl, re }, // Row 7
+		{ le, tw, br, gr, sw, gr, gr, te, gr, sw,gr, gr }, // Row 8
+		{ gr, gr, gr, gr, gr, sw, gr, lw, gs, gr,gr, gr }, // Row 9
+		{ le, tr, gr, le, tr, gs, gr, be, gr, te,gr, sw }, // Row 10
+		{ gr, be, gr, gr, be, gr, gr, gr, gr, be,gr, gr }, // Row 11
+	};
+
+	g_Rows = rows;
+	g_Cols = cols;
+
+
+	const float scaleWidth{ g_GridWidth / g_Cols };
+	const float scaleHeight{ g_GridHeight / g_Cols };
+
+
+	g_pGrid = new Tile * [g_Rows];
+	for (int row{ 0 };row < rows;++row) {
+		g_pGrid[row] = new Tile[cols]{};
+		for (int col{ 0 };col < cols; ++col)
+		{
+
+			bool isWalkable;
+			if ((level2Arr[row][col] == gr) || level2Arr[row][col] == fl || level2Arr[row][col] == gs)
+			{
+				isWalkable = true;
+			}
+			else
+			{
+				isWalkable = false;
+			}
+
+			Tile generatedTiles{
+				Rectf{ g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleWidth, scaleHeight },
+				GetBlockSourceRect(level2Arr[row][col]),
+				isWalkable,
+			};
+
+			if (GetBlockSourceRect(level2Arr[row][col]).top != 0) {
+				generatedTiles.rowAnim = 2;
+			}
+
+			g_pGrid[row][col] = generatedTiles;
+		}
+	}
+
+
+	ChangeWallsAndHorsePos(6, 6, 7, 50);
+}
+
 void LoadLevel(int level)
 {
 	g_IsSubmitted = false;
@@ -303,6 +366,9 @@ void LoadLevel(int level)
 			break;
 		case 2:
 			GenerateLevel2();
+			break;
+		case 3:
+			GenerateLevel3();
 			break;
 	}
 }
@@ -402,6 +468,10 @@ Rectf GetBlockSourceRect(Blocks blockType)
 		case Blocks::singleWater:
 			col = 14;
 			row = 0;
+			break;
+		case Blocks::hayBorder:
+			col = 14;
+			row = 2;
 			break;
 		default:
 			col = 0;
@@ -512,7 +582,7 @@ bool IsMouseInRect(Rectf rect, Point2f mousePos)
 void Dfs(int row, int col)
 {
 
-	if (col >= g_Cols || row >= g_Rows || col <= 0 || row <= 0) {
+	if (col >= g_Cols || row >= g_Rows || col < 0 || row < 0) {
 		g_IsPathFound = true;
 		return;
 	};
@@ -521,12 +591,12 @@ void Dfs(int row, int col)
 	if (block.wasVisited) {
 		return;
 	}
-	
+	g_pGrid[row][col].wasVisited = true;
+
 	if (block.hasWall || !block.isWalkable) {
 		return;
 	}
 	
-	g_pGrid[row][col].wasVisited = true;
 
 	Dfs(row,col-1);
 	Dfs(row + 1, col);
@@ -552,8 +622,6 @@ void Dfs(int row, int col)
 	{
 		DrawTexture(g_DefaultThemeTexture, destRect, g_HappyHorseSourceRect);
 	}
-
-	DrawTexture(g_DefaultThemeTexture, destRect, g_HorseSourceRect);
  }
 
 void DrawWalls()
@@ -593,9 +661,16 @@ void DrawHay()
 		{
 			if (g_pGrid[row][col].wasVisited)
 			{
-				//DrawTexture(g_DefaultThemeTexture, g_pGrid[row][col].destRect, haySourceRect);
-				g_pHayArr[hayIndex] = g_pGrid[row][col].destRect;
-				++hayIndex;
+				if (g_pGrid[row][col].isWalkable) {
+					g_pHayArr[hayIndex] = g_pGrid[row][col].destRect;
+					++hayIndex;
+				}
+				else {
+					DrawTexture(g_DefaultThemeTexture, g_pGrid[row][col].destRect, GetBlockSourceRect(hb));
+				}
+				
+
+
 			}
 		}
 	}
@@ -737,7 +812,7 @@ void UpdateScore()
 	int score{0};
 	for (int row{ 0 };row < g_Rows;++row) {
 		for (int col{ 0 };col < g_Cols;++col) {
-			if (g_pGrid[row][col].wasVisited) {
+			if (g_pGrid[row][col].wasVisited && g_pGrid[row][col].isWalkable) {
 				++score;
 			}
 		}
@@ -1042,11 +1117,9 @@ void AnimateHay(float elapsedSec)
 		return;
 	}
 
-	for (int i{ 0 };i < g_HaySize;++i) {
-		g_HaySourceRect.left+=g_TextureBlockWidth;
-		if (g_HaySourceRect.left >= hayMaxFrame *g_TextureBlockWidth) {
-			g_HaySourceRect.left = g_TextureBlockWidth * grownHayFrame;
-		}
+	g_HaySourceRect.left += g_TextureBlockWidth;
+	if (g_HaySourceRect.left >= hayMaxFrame * g_TextureBlockWidth) {
+		g_HaySourceRect.left = g_TextureBlockWidth * grownHayFrame;
 	}
 	g_HayTime = 0;
 }

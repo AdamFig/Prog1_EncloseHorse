@@ -56,7 +56,8 @@ enum class Blocks {
 	bottomEndWater,
 	leftEndWater,
 	rightEndWater,
-	singleWater
+	singleWater,
+	hayBorder
 };
 #pragma endregion
 
@@ -81,6 +82,7 @@ namespace BlockCodes // TODO: check if this naming is ok or if it still has to u
 	const Blocks le = Blocks::leftEndWater;
 	const Blocks re = Blocks::rightEndWater;
 	const Blocks sw = Blocks::singleWater;
+	const Blocks hb = Blocks::hayBorder;
 }
 
 #pragma region myVariables
@@ -97,7 +99,7 @@ int g_HaySize{0};
 Rectf g_HaySourceRect{};
 float g_HayTime{};
 int g_Level{1};
-const int g_LevelCount{ 2 };
+const int g_LevelCount{ 3 };
 
 const float g_FrameTime{0.5f};
 float g_CurrentTime{};
@@ -119,7 +121,7 @@ Rectf g_GridBorder
 };
 const Color4f g_BorderColor{ 1.f, 1.f, 1.f, 0.1f };
 int g_HorseInitialCol{27};
-int g_HappyHorseInitialCol{23};
+int g_HappyHorseInitialCol{21};
 Rectf g_HorseSourceRect{};
 Rectf g_HappyHorseSourceRect{};
 int g_HorseCol{};
@@ -163,6 +165,7 @@ void Deletions();
 void ClearGridArray();
 void GenerateLevel1();
 void GenerateLevel2();
+void GenerateLevel3();
 void LoadLevel(int level);
 void UploadTexture(std::string& path, utils::Texture& texture);
 Rectf GetBlockSourceRect(Blocks blockType);
