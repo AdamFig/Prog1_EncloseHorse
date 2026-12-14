@@ -225,23 +225,23 @@ void GenerateLevel1()
 
 void GenerateLevel2()
 {
-	const int rows{10};
+	const int rows{11};
 	const int cols{rows};
 
 
 	Blocks level2Arr[rows][cols]
-	{	//  0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  17  18  19
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 0
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 1
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 2
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 3
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 4
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 5
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 6
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 7
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 8
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 9
-
+	{	//   0     1    2    3    4    5    6    7    8   9   10
+		{grd, grd, grs, lew, tbw, tr2, grs, lew, rew, grs, grd}, // Row 0
+		{grd, grs, grd, grd, grd, bew, grd, flo, grs, grd, grd}, // Row 1
+		{tew, grd, grd, grd, grd, grd, grs, grd, grd, tew, grd}, // Row 2
+		{lrw, grd, tew, grd, grs, grd, tl2, rew, grd, bl2, tr2}, // Row 3
+		{lrw, grd, iw5, rew, grd, lew, br2, grd, grd, grd, bew}, // Row 4
+		{bew, grd, bew, grd, grd, grd, grd, grd, grd, grs, grd}, // Row 5
+		{grd, grd, grd, grd, tl1, tr1, grd, lew, tbw, tbw, rew}, // Row 6
+		{grd, grd, grd, grd, bl1, br1, grd, grd, grd, grd, grs}, // Row 7
+		{tl2, rew, grd, grd, grd, grd, grd, grs, lew, iw3, rew}, // Row 8
+		{lrw, grd, grd, lew, tbw, tbw, rew, grd, grd, bew, grd}, // Row 9
+		{bew, grd, grd, grd, grd, grs, grs, grd, grd, grd, grd}, // Row 10
 	};
 
 	g_Rows = rows;
@@ -280,7 +280,7 @@ void GenerateLevel2()
 			g_pGrid[row][col] = generatedTiles;
 		}
 	}
-	ChangeWallsAndHorsePos(5, 6, 5, 100);
+	ChangeWallsAndHorsePos(5, 6, 9, 36);
 }
 
 void GenerateLevel3() {
@@ -509,6 +509,10 @@ Rectf GetBlockSourceRect(Blocks blockType)
 			break;
 		case Blocks::blCornerWater2:
 			col = 22;
+			row = 0;
+			break;
+		case Blocks::brCornerWater2:
+			col = 23;
 			row = 0;
 			break;
 		case Blocks::intersectWater1:

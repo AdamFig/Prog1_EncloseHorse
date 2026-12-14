@@ -17,6 +17,7 @@ struct Tile {
 	bool isWalkable{ false };
 	bool hasWall{ false };
 	bool wasVisited{false};
+	bool hasApple{false};
 	int rowAnim{0};
 };
 
