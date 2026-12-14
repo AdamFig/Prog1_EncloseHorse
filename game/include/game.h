@@ -6,7 +6,7 @@
 
 std::string g_WindowTitle{ "DAE11 Volodymyr Kucherenko, Adam Figlewicz - Enclose Horse" };
 float g_WindowWidth{ 1000.f };
-float g_WindowHeight{ 800.f };
+float g_WindowHeight{ 1000.f };
 
 #pragma endregion gameInformation
 
@@ -90,9 +90,8 @@ int g_Rows{};
 int g_Cols{};
 Tile** g_pGrid{nullptr};
 bool g_IsPathFound{ true };
-int g_AmtWalls{20}; // Amount of walls
+int g_AmtWalls{};
 Wall* g_pWallsArr{nullptr};
-
 
 Rectf* g_pHayArr{ nullptr };
 int g_HaySize{0};
@@ -166,6 +165,7 @@ void ClearGridArray();
 void GenerateLevel1();
 void GenerateLevel2();
 void GenerateLevel3();
+void LevelToGrid(int levelArr[]);
 void LoadLevel(int level);
 void UploadTexture(std::string& path, utils::Texture& texture);
 Rectf GetBlockSourceRect(Blocks blockType);

@@ -160,6 +160,7 @@ void GenerateLevel1()
 {
 	const int rows{20};
 	const int cols{rows};
+	g_AmtWalls = 20;
 
 
 	Blocks level1Arr[rows][cols]
@@ -190,12 +191,8 @@ void GenerateLevel1()
 	g_Rows = rows;
 	g_Cols = cols;
 
-
-	const float scaleWidth{ g_GridWidth / g_Cols};
+	const float scaleWidth{ g_GridWidth / g_Cols };
 	const float scaleHeight{ g_GridHeight / g_Cols };
-
-
-
 
 	g_pGrid = new Tile*[g_Rows];
 
@@ -214,7 +211,7 @@ void GenerateLevel1()
 			}
 
 			Tile generatedTiles{
-				Rectf{g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleWidth, scaleHeight },
+				Rectf{g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleHeight, scaleHeight },
 				GetBlockSourceRect(level1Arr[row][col]),
 				isWalkable,
 			};
@@ -222,7 +219,7 @@ void GenerateLevel1()
 		}
 	}
 
-	ChangeWallsAndHorsePos(10, 10, 20, 100);
+	ChangeWallsAndHorsePos(10, 10, g_AmtWalls, 100);
 
 }
 
@@ -250,8 +247,7 @@ void GenerateLevel2()
 	g_Rows = rows;
 	g_Cols = cols;
 
-
-	const float scaleWidth{ g_GridWidth / g_Cols};
+	const float scaleWidth{ g_GridWidth / g_Cols };
 	const float scaleHeight{ g_GridHeight / g_Cols };
 
 
@@ -351,6 +347,40 @@ void GenerateLevel3() {
 
 	ChangeWallsAndHorsePos(6, 6, 7, 50);
 }
+
+// void LevelToGrid(const Blocks* levelArr, int rows, int cols)
+// {
+// 	g_Rows = rows;
+// 	g_Cols = cols;
+//
+// 	const float scaleWidth{ g_GridWidth / g_Cols};
+// 	const float scaleHeight{ g_GridHeight / g_Cols };
+//
+// 	g_pGrid = new Tile*[g_Rows];
+//
+// 	for (int row{ 0 };row < g_Rows;++row) {
+// 		g_pGrid[row] = new Tile[g_Cols]{};
+// 		for (int col{ 0 };col < g_Cols; ++col)
+// 		{
+// 			bool isWalkable;
+// 			if ((levelArr[row][col] == gr) || levelArr[row][col] == fl || levelArr[row][col] == gs)
+// 			{
+// 				isWalkable = true;
+// 			}
+// 			else
+// 			{
+// 				isWalkable = false;
+// 			}
+//
+// 			Tile generatedTiles{
+// 				Rectf{g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleHeight, scaleHeight },
+// 				GetBlockSourceRect(levelArr[row][col]),
+// 				isWalkable,
+// 			};
+// 			g_pGrid[row][col] = generatedTiles;
+// 		}
+// 	}
+// }
 
 void LoadLevel(int level)
 {
