@@ -112,37 +112,56 @@ namespace BlockCodes // TODO: check if this naming is ok or if it still has to u
 }
 
 #pragma region myVariables
+
+#pragma region Grid
+const Point2f g_CenterPos{g_WindowWidth/2,g_WindowHeight/2};
+const Color4f g_BorderColor{ 1.f, 1.f, 1.f, 0.1f };
+float g_GridWidth{ g_WindowWidth / 1.5f };
+float g_GridHeight{ g_WindowHeight / 1.5f };
+Rectf g_GridBorder
+{
+	g_CenterPos.x - g_GridWidth / 2,
+	g_CenterPos.y - g_GridHeight / 2,
+	g_GridWidth,
+	g_GridHeight
+};
 int g_Rows{};
 int g_Cols{};
 Tile** g_pGrid{nullptr};
-bool g_IsPathFound{ true };
-int g_AmtWalls{};
-Wall* g_pWallsArr{nullptr};
-Rectf* g_pHayArr{ nullptr };
-int g_HaySize{0};
-Rectf g_HaySourceRect{};
-float g_HayTime{};
-int g_Level{1};
+#pragma endregion
+
+#pragma region Level
 const int g_LevelCount{ 3 };
-const float g_FrameTime{0.5f};
-float g_CurrentTime{};
+int g_Level{1};
+int g_Score{0};
+int g_OptimalScore{0};
+bool g_IsSubmitted{false};
+bool g_IsPathFound{ true };
+#pragma endregion
+
+#pragma region Spritesheet
 const int g_TextureCols{30};
 const int g_TextureRows{6};
-utils::Texture g_DefaultThemeTexture{};
-const Point2f g_CenterPos{g_WindowWidth/2,g_WindowHeight/2};
-Point2f g_ResultWindowClosePosition{};
-float g_GridWidth{ g_WindowWidth / 1.5f };
-float g_GridHeight{ g_WindowHeight / 1.5f };
 float g_TextureBlockWidth{};
 float g_TextureBlockHeight{};
-Rectf g_GridBorder
-{ 
-	g_CenterPos.x - g_GridWidth / 2, 
-	g_CenterPos.y - g_GridHeight / 2,
-	g_GridWidth, 
-	g_GridHeight
-};
-const Color4f g_BorderColor{ 1.f, 1.f, 1.f, 0.1f };
+utils::Texture g_DefaultThemeTexture{};
+const float g_FrameTime{0.5f};
+float g_CurrentTime{};
+#pragma endregion
+
+#pragma region Walls
+int g_AmtWalls{};
+Wall* g_pWallsArr{nullptr};
+#pragma endregion
+
+#pragma region Hay
+int g_HaySize{};
+float g_HayTime{};
+Rectf g_HaySourceRect{};
+Rectf* g_pHayArr{ nullptr };
+#pragma endregion
+
+#pragma region Horse
 int g_HorseInitialCol{10};
 int g_HappyHorseInitialCol{6};
 int g_HorseInitialRow{4};
@@ -151,21 +170,25 @@ Rectf g_HorseSourceRect{};
 Rectf g_HappyHorseSourceRect{};
 int g_HorseCol{};
 int g_HorseRow{};
+#pragma endregion
+
+#pragma region GUI
 utils::Texture g_ScoreTextTexture{};
 utils::Texture g_WallsTextTexture{};
 Button g_SubmitButton{};
 Button g_ResetButton{};
 Button  g_PrevButton{};
 Button g_NextButton{};
-int g_Score{0};
-bool g_IsSubmitted{false};
-int g_OptimalScore{0};
+#pragma endregion
 
+#pragma region ResultWindow
+Point2f g_ResultWindowClosePosition{};
 utils::Texture g_ResultWindowYourScoreText{};
 utils::Texture g_ResultWindowScoreText{};
 utils::Texture g_ResultWindowCloseText{};
 utils::Texture g_ResultWindowOptimalScoreText{};
 utils::Texture g_ResultWindowOptimalScore{};
+#pragma endregion
 
 #pragma endregion
 
@@ -198,17 +221,16 @@ Rectf GetBlockSourceRect(Blocks blockType);
 void DrawEmptyBlockTexture(utils::Texture texture, Point2f position);
 void InitGridArr();
 void DrawGrid();
-void AnimateFrame(float elapsedSec);
 void DrawHorse();
+void DrawHay();
+void DrawWalls();
+void AnimateFrame(float elapsedSec);
 void AddWall(float mouseX, float mouseY);
 void AnimateHorse(Rectf& horseRect, int horseInitialCol);
 bool IsMouseInRect(Rectf rect, Point2f mousePos);
-void Dfs(int row, int col);
-void DrawHay();
 void AnimateWalls(float elapsedSec);
 void AnimateHay(float elapsedSec);
-void DrawWalls();
-
+void Dfs(int row, int col);
 
 void DrawButton(Button& button);
 void DrawScore();
