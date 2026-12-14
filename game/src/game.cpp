@@ -17,16 +17,16 @@ void Start()
 	const float horseHeight{ g_TextureBlockHeight * 2.f };
 	g_HorseSourceRect = Rectf{
 		g_TextureBlockWidth * g_HorseInitialCol,
-		horseHeight,
+		g_TextureBlockHeight * g_HorseInitialRow,
 		horseWidth,
 		horseHeight
 	};
 	g_HappyHorseSourceRect = Rectf{
 		g_TextureBlockWidth * g_HappyHorseInitialCol,
-		horseHeight,
+		g_TextureBlockHeight * g_HappyHorseInitialRow,
 		horseWidth,
 		horseHeight
-	};
+	};;
 
 	LoadLevel(g_Level);
 }
@@ -120,7 +120,7 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 		UpdatePath();
 
 		if (prevPath != g_IsPathFound) {
-			g_HaySourceRect = GetBlockSourceRect(ha);
+			g_HaySourceRect = GetBlockSourceRect(hay);
 
 		}
 	}
@@ -133,7 +133,7 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 #pragma region TextureFunctions
 void InitSpritesheet()
 {
-	std::string defaultThemePath{"./Updated_EncloseHorse_Spritesheet.png"};
+	std::string defaultThemePath{"./EncloseHorse_Spritesheet.png"};
 	UploadTexture(defaultThemePath, g_DefaultThemeTexture);
 }
 
@@ -165,26 +165,26 @@ void GenerateLevel1()
 
 	Blocks level1Arr[rows][cols]
 	{	//  0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  17  18  19
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 0
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 1
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 2
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 3
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 4
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 5
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 6
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 7
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 8
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 9
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 10
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 11
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 12
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 13
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 14
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 15
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 16
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 17
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 18
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, gr}, // Row 19
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 0
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 1
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 2
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 3
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 4
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 5
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 6
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 7
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 8
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 9
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 10
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 11
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 12
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 13
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 14
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 15
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 16
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 17
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 18
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 19
 
 	};
 
@@ -201,7 +201,7 @@ void GenerateLevel1()
 		for (int col{ 0 };col < cols; ++col)
 		{
 			bool isWalkable;
-			if ((level1Arr[row][col] == gr) || level1Arr[row][col] == fl || level1Arr[row][col] == gs)
+			if ((level1Arr[row][col] == grd) || level1Arr[row][col] == flo || level1Arr[row][col] == grs)
 			{
 				isWalkable = true;
 			}
@@ -231,16 +231,16 @@ void GenerateLevel2()
 
 	Blocks level2Arr[rows][cols]
 	{	//  0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  17  18  19
-		{fl, gr, gs, ha, wt, wv, lw, rw, tw, bw, }, // Row 0
-		{bl, br, te, be, le, re, sw, tl, tr, gr, }, // Row 1
-		{gr, te, le, bl, gr, gr, gr, gr, gr, gr, }, // Row 2
-		{gr, bl, bw, bw, bw, tr, gr, gr, gr, gr, }, // Row 3
-		{gr, gr, gr, gr, gr, rw, gr, gr, gr, gr, }, // Row 4
-		{gr, gr, gr, gr, gr, be, gr, gr, gr, gr, }, // Row 5
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, }, // Row 6
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, }, // Row 7
-		{gr, gr, gr, gr, gr, gr, gr, gr, gr, gr, }, // Row 8
-		{gr, gr, gr, tr, gr, gr, gr, gr, gr, gr, }, // Row 9
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 0
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 1
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 2
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 3
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 4
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 5
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 6
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 7
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 8
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 9
 
 	};
 
@@ -258,7 +258,7 @@ void GenerateLevel2()
 		{
 
 			bool isWalkable;
-			if ((level2Arr[row][col] == gr) || level2Arr[row][col] == fl || level2Arr[row][col] == gs)
+			if ((level2Arr[row][col] == grd) || level2Arr[row][col] == flo || level2Arr[row][col] == grs)
 			{
 				isWalkable = true;
 			}
@@ -290,20 +290,20 @@ void GenerateLevel3() {
 	const int cols{ rows };
 
 
-	Blocks level2Arr[rows][cols]
+	Blocks level3Arr[rows][cols]
 	{	//  0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  17  18  19
-		{ gr, gr, sw, gr, gr, sw, gs, gr, gr, gs,gr, gr }, // Row 0
-		{ sw, gr, gr, tl, re, gr, tl, tw, tw, re,gr, te }, // Row 1
-		{ gr, sw, gr, lw, gr, gr, be, gr, lw, gr,gr, be }, // Row 2
-		{ gr, gs, gr, be, gr, sw, gr, gr, be, gr,gr, gr }, // Row 3
-		{ sw, gr, gr, gr, gr, gr, gr, gs, gr, gr,te, gr }, // Row 4
-		{ gr, gr, tl, tw, re, gr, gr, te, gr, le,rw, gr }, // Row 5
-		{ le, tw, wt, br, gr, gr, gr, be, gr, gr,rw, gr }, // Row 6
-		{ gr, gr, rw, gs, gs, sw, gr, gr, gr, gr,bl, re }, // Row 7
-		{ le, tw, br, gr, sw, gr, gr, te, gr, sw,gr, gr }, // Row 8
-		{ gr, gr, gr, gr, gr, sw, gr, lw, gs, gr,gr, gr }, // Row 9
-		{ le, tr, gr, le, tr, gs, gr, be, gr, te,gr, sw }, // Row 10
-		{ gr, be, gr, gr, be, gr, gr, gr, gr, be,gr, gr }, // Row 11
+		{ grd, grd, siw, grd, grd, siw, grs, grd, grd, grs, grd, grd}, // Row 0
+		{ siw, grd, grd, tl2, rew, grd, tl2, tbw, iw3, rew, grd, tew}, // Row 1
+		{ grd, siw, grd, lrw, grd, grd, bew, grd, lrw, grd, grd, bew}, // Row 2
+		{ grd, grs, grd, bew, grd, siw, grd, grd, bew, grd, grd, grd}, // Row 3
+		{ siw, grd, grd, grd, grd, grd, grd, grs, grd, grd, tew, grd}, // Row 4
+		{ grd, grd, tl1, tw2, rew, grd, grd, tew, grd, lew, iw6, grd}, // Row 5
+		{ lew, tbw, iw1, br1, grd, grd, grd, bew, grd, grd, lrw, grd}, // Row 6
+		{ grd, grd, lrw, grs, grs, siw, grd, grd, grd, grd, bl2, rew}, // Row 7
+		{ lew, tbw, br2, grd, siw, grd, grd, tew, grd, siw, grd, grd}, // Row 8
+		{ grd, grd, grd, grd, grd, siw, grd, lrw, grs, grd, grd, grd}, // Row 9
+		{ lew, tr2, grd, lew, tr2, grs, grd, bew, grd, tew, grd, siw}, // Row 10
+		{ grd, bew, grd, grd, bew, grd, grd, grd, grd, bew, grd, grd}, // Row 11
 	};
 
 	g_Rows = rows;
@@ -321,7 +321,7 @@ void GenerateLevel3() {
 		{
 
 			bool isWalkable;
-			if ((level2Arr[row][col] == gr) || level2Arr[row][col] == fl || level2Arr[row][col] == gs)
+			if ((level3Arr[row][col] == grd) || level3Arr[row][col] == flo || level3Arr[row][col] == grs)
 			{
 				isWalkable = true;
 			}
@@ -332,11 +332,11 @@ void GenerateLevel3() {
 
 			Tile generatedTiles{
 				Rectf{ g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleWidth, scaleHeight },
-				GetBlockSourceRect(level2Arr[row][col]),
+				GetBlockSourceRect(level3Arr[row][col]),
 				isWalkable,
 			};
 
-			if (GetBlockSourceRect(level2Arr[row][col]).top != 0) {
+			if (GetBlockSourceRect(level3Arr[row][col]).top != 0) {
 				generatedTiles.rowAnim = 2;
 			}
 
@@ -432,75 +432,123 @@ Rectf GetBlockSourceRect(Blocks blockType)
 			row = 0;
 			break;
 		case Blocks::flowers:
-			col = 27;
-			row = 0;
-			break;
-		case Blocks::hay:
-			col = 19;
+			col = 2;
 			row = 0;
 			break;
 		case Blocks::water:
-			col = 2;
-			row = 0;
-			break;
-		case Blocks::waves:
 			col = 3;
 			row = 0;
 			break;
-		case Blocks::leftWater:
+		case Blocks::waves:
 			col = 4;
 			row = 0;
 			break;
-		case Blocks::rightWater:
+		case Blocks::leftWater:
 			col = 5;
 			row = 0;
 			break;
-		case Blocks::topWater:
+		case Blocks::rightWater:
 			col = 6;
 			row = 0;
 			break;
-		case Blocks::bottomWater:
+		case Blocks::topWater1:
 			col = 7;
 			row = 0;
 			break;
-		case Blocks::blCornerWater:
+		case Blocks::topWater2:
+			col = 29;
+			row = 2;
+			break;
+		case Blocks::bottomWater:
 			col = 8;
 			row = 0;
 			break;
-		case Blocks::brCornerWater:
+		case Blocks::blCornerWater1:
 			col = 9;
 			row = 0;
 			break;
-			case Blocks::tlCornerWater:
-			col = 1;
-			row = 2;
-			break;
-		case Blocks::trCornerWater:
-			col = 2;
-			row = 2;
-			break;
-		case Blocks::topEndWater:
+		case Blocks::brCornerWater1:
 			col = 10;
 			row = 0;
 			break;
-		case Blocks::bottomEndWater:
+		case Blocks::topEndWater:
 			col = 11;
 			row = 0;
 			break;
-		case Blocks::leftEndWater:
+		case Blocks::bottomEndWater:
 			col = 12;
 			row = 0;
 			break;
-		case Blocks::rightEndWater:
+		case Blocks::leftEndWater:
 			col = 13;
 			row = 0;
 			break;
-		case Blocks::singleWater:
+		case Blocks::rightEndWater:
 			col = 14;
 			row = 0;
 			break;
+		case Blocks::singleWater:
+			col = 15;
+			row = 0;
+			break;
+		case Blocks::tlCornerWater1:
+			col = 16;
+			row = 0;
+			break;
+		case Blocks::trCornerWater1:
+			col = 17;
+			row = 0;
+			break;
+		case Blocks::topBottomWater:
+			col = 18;
+			row = 0;
+			break;
+		case Blocks::leftRightWater:
+			col = 19;
+			row = 0;
+			break;
+		case Blocks::tlCornerWater2:
+			col = 20;
+			row = 0;
+			break;
+		case Blocks::trCornerWater2:
+			col = 21;
+			row = 0;
+			break;
+		case Blocks::blCornerWater2:
+			col = 22;
+			row = 0;
+			break;
+		case Blocks::intersectWater1:
+			col = 24;
+			row = 0;
+			break;
+		case Blocks::intersectWater2:
+			col = 25;
+			row = 0;
+			break;
+		case Blocks::intersectWater3:
+			col = 26;
+			row = 0;
+			break;
+		case Blocks::intersectWater4:
+			col = 27;
+			row = 0;
+			break;
+		case Blocks::intersectWater5:
+			col = 28;
+			row = 0;
+			break;
+		case Blocks::intersectWater6:
+			col = 29;
+			row = 0;
+			break;
+		case Blocks::hay:
+			col = 10;
+			row = 2;
+			break;
 		case Blocks::hayBorder:
-			col = 14;
+			col = 9;
 			row = 2;
 			break;
 		default:
@@ -591,7 +639,7 @@ void AddWall(float mouseX, float mouseY)
 			g_pGrid[rowIndex][colIndex].hasWall = false;
 			break;
 		}
-		else if (row == -1 && col == -1) {
+		if (row == -1 && col == -1) {
 			UpdateWall(g_pWallsArr[i], rowIndex, colIndex);
 			g_pGrid[rowIndex][colIndex].hasWall = true;
 			break;
@@ -660,7 +708,7 @@ void DrawWalls()
 	for (int i{ 0 };i < g_AmtWalls;++i) {
 		const Rectf wallSourceRect{
 			g_TextureBlockWidth * g_pWallsArr[i].frames,
-			g_DefaultThemeTexture.height / 2,
+			g_TextureBlockHeight * 4.f,
 			g_TextureBlockWidth,
 			g_TextureBlockHeight * 1.5f
 		};
@@ -695,9 +743,9 @@ void DrawHay()
 					g_pHayArr[hayIndex] = g_pGrid[row][col].destRect;
 					++hayIndex;
 				}
-				else {
-					DrawTexture(g_DefaultThemeTexture, g_pGrid[row][col].destRect, GetBlockSourceRect(hb));
-				}
+				// else {
+				// 	DrawTexture(g_DefaultThemeTexture, g_pGrid[row][col].destRect, GetBlockSourceRect(hyb));
+				// }
 				
 
 
@@ -840,9 +888,9 @@ void ButtonHover(Button& button, Point2f mousePos)
 void UpdateScore()
 {
 	int score{0};
-	for (int row{ 0 };row < g_Rows;++row) {
-		for (int col{ 0 };col < g_Cols;++col) {
-			if (g_pGrid[row][col].wasVisited && g_pGrid[row][col].isWalkable) {
+	for (int row{ 0 };row < g_Rows; ++row) {
+		for (int col{ 0 };col < g_Cols; ++col) {
+			if (g_pGrid[row][col].wasVisited && g_pGrid[row][col].isWalkable && !g_pGrid[row][col].hasWall) {
 				++score;
 			}
 		}
@@ -1029,18 +1077,12 @@ void ChangeWallsAndHorsePos(int horseRow, int horseCol, int amtWalls, int optima
 		delete[] g_pHayArr;
 	}
 	g_pHayArr = new Rectf[g_Rows * g_Cols];
-	g_HaySourceRect =
-		Rectf{
-			g_TextureBlockWidth * 19,
-			0,
-			g_TextureBlockWidth,
-			g_TextureBlockHeight
-	};
+	g_HaySourceRect = GetBlockSourceRect(hay);
 }
 
 void UpdateWall(Wall& wall, int row, int col)
 {
-	const int wallStartFrame{ 15 };
+	const int wallStartFrame{ 0 };
 
 	wall.gridCol = col;
 	wall.gridRow = row;
@@ -1135,8 +1177,8 @@ void AnimateHay(float elapsedSec)
 {
 	
 	float frameTime{0.09f};
-	const int hayMaxFrame{ 26 };
-	const int grownHayFrame{23};
+	const int hayMaxFrame{18};
+	const int grownHayFrame{14};
 
 	g_HayTime += elapsedSec;
 	if (g_HaySourceRect.left >= grownHayFrame * g_TextureBlockWidth) {
@@ -1153,6 +1195,4 @@ void AnimateHay(float elapsedSec)
 	}
 	g_HayTime = 0;
 }
-#pragma endregion
-
 #pragma endregion

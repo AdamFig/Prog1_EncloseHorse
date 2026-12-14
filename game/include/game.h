@@ -23,8 +23,8 @@ struct Tile {
 struct Wall {
 	int gridRow{-1};
 	int gridCol{-1};
-	int frames{15};
-	 int maxFrames{20};
+	int frames{0};
+	int maxFrames{5};
 	float time{};
 	float frameTime{0.05f};
 };
@@ -46,43 +46,69 @@ enum class Blocks {
 	waves,
 	leftWater,
 	rightWater,
-	topWater,
+	topWater1,
+	topWater2,
 	bottomWater,
-	blCornerWater,
-	brCornerWater,
-	tlCornerWater,
-	trCornerWater,
+	leftRightWater,
+	topBottomWater,
+	blCornerWater1,
+	blCornerWater2,
+	brCornerWater1,
+	brCornerWater2,
+	tlCornerWater1,
+	tlCornerWater2,
+	trCornerWater1,
+	trCornerWater2,
 	topEndWater,
 	bottomEndWater,
 	leftEndWater,
 	rightEndWater,
 	singleWater,
+	intersectWater1,
+	intersectWater2,
+	intersectWater3,
+	intersectWater4,
+	intersectWater5,
+	intersectWater6,
 	hayBorder
 };
 #pragma endregion
 
 namespace BlockCodes // TODO: check if this naming is ok or if it still has to use the g_, and how to make it so we don't need to use g_ prefix.
 {
-	const Blocks gr = Blocks::ground;
-	const Blocks gs = Blocks::grass;
-	const Blocks fl = Blocks::flowers;
-	const Blocks ha = Blocks::hay;
-	const Blocks wt = Blocks::water;
-	const Blocks wv = Blocks::waves;
-	const Blocks lw = Blocks::leftWater;
-	const Blocks rw = Blocks::rightWater;
-	const Blocks tw = Blocks::topWater;
-	const Blocks bw = Blocks::bottomWater;
-	const Blocks bl = Blocks::blCornerWater;
-	const Blocks br = Blocks::brCornerWater;
-	const Blocks tl = Blocks::tlCornerWater;
-	const Blocks tr = Blocks::trCornerWater;
-	const Blocks te = Blocks::topEndWater;
-	const Blocks be = Blocks::bottomEndWater;
-	const Blocks le = Blocks::leftEndWater;
-	const Blocks re = Blocks::rightEndWater;
-	const Blocks sw = Blocks::singleWater;
-	const Blocks hb = Blocks::hayBorder;
+	const Blocks grd = Blocks::ground;
+	const Blocks grs = Blocks::grass;
+	const Blocks flo = Blocks::flowers;
+	const Blocks hay = Blocks::hay;
+	const Blocks wat = Blocks::water;
+	const Blocks wav = Blocks::waves;
+	const Blocks lwt = Blocks::leftWater;
+	const Blocks rwt = Blocks::rightWater;
+	const Blocks tw1 = Blocks::topWater1;
+	const Blocks tw2 = Blocks::topWater2;
+	const Blocks bwt = Blocks::bottomWater;
+	const Blocks lrw = Blocks::leftRightWater;
+	const Blocks tbw = Blocks::topBottomWater;
+	const Blocks bl1 = Blocks::blCornerWater1;
+	const Blocks bl2 = Blocks::blCornerWater2;
+	const Blocks br1 = Blocks::brCornerWater1;
+	const Blocks br2 = Blocks::brCornerWater2;
+	const Blocks tl1 = Blocks::tlCornerWater1;
+	const Blocks tl2 = Blocks::tlCornerWater2;
+	const Blocks tr1 = Blocks::trCornerWater1;
+	const Blocks tr2 = Blocks::trCornerWater2;
+	const Blocks tew = Blocks::topEndWater;
+	const Blocks bew = Blocks::bottomEndWater;
+	const Blocks lew = Blocks::leftEndWater;
+	const Blocks rew = Blocks::rightEndWater;
+	const Blocks siw = Blocks::singleWater;
+	const Blocks iw1 = Blocks::intersectWater1;
+	const Blocks iw2 = Blocks::intersectWater2;
+	const Blocks iw3 = Blocks::intersectWater3;
+	const Blocks iw4 = Blocks::intersectWater4;
+	const Blocks iw5 = Blocks::intersectWater5;
+	const Blocks iw6 = Blocks::intersectWater6;
+	const Blocks hyb = Blocks::hayBorder;
 }
 
 #pragma region myVariables
@@ -92,18 +118,16 @@ Tile** g_pGrid{nullptr};
 bool g_IsPathFound{ true };
 int g_AmtWalls{};
 Wall* g_pWallsArr{nullptr};
-
 Rectf* g_pHayArr{ nullptr };
 int g_HaySize{0};
 Rectf g_HaySourceRect{};
 float g_HayTime{};
 int g_Level{1};
 const int g_LevelCount{ 3 };
-
 const float g_FrameTime{0.5f};
 float g_CurrentTime{};
-const int g_TextureCols{ 32 };
-const int g_TextureRows{ 4 };
+const int g_TextureCols{30};
+const int g_TextureRows{6};
 utils::Texture g_DefaultThemeTexture{};
 const Point2f g_CenterPos{g_WindowWidth/2,g_WindowHeight/2};
 Point2f g_ResultWindowClosePosition{};
@@ -119,8 +143,10 @@ Rectf g_GridBorder
 	g_GridHeight
 };
 const Color4f g_BorderColor{ 1.f, 1.f, 1.f, 0.1f };
-int g_HorseInitialCol{27};
-int g_HappyHorseInitialCol{21};
+int g_HorseInitialCol{10};
+int g_HappyHorseInitialCol{6};
+int g_HorseInitialRow{4};
+int g_HappyHorseInitialRow{4};
 Rectf g_HorseSourceRect{};
 Rectf g_HappyHorseSourceRect{};
 int g_HorseCol{};
@@ -131,7 +157,7 @@ Button g_SubmitButton{};
 Button g_ResetButton{};
 Button  g_PrevButton{};
 Button g_NextButton{};
-int g_Score{ 0 };
+int g_Score{0};
 bool g_IsSubmitted{false};
 int g_OptimalScore{0};
 
