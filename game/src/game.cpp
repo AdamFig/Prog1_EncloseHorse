@@ -280,15 +280,12 @@ void GenerateLevel2()
 			g_pGrid[row][col] = generatedTiles;
 		}
 	}
-
-
 	ChangeWallsAndHorsePos(5, 6, 5, 100);
 }
 
 void GenerateLevel3() {
 	const int rows{ 12 };
 	const int cols{ rows };
-
 
 	Blocks level3Arr[rows][cols]
 	{	//  0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  17  18  19
@@ -309,10 +306,8 @@ void GenerateLevel3() {
 	g_Rows = rows;
 	g_Cols = cols;
 
-
 	const float scaleWidth{ g_GridWidth / g_Cols };
 	const float scaleHeight{ g_GridHeight / g_Cols };
-
 
 	g_pGrid = new Tile * [g_Rows];
 	for (int row{ 0 };row < rows;++row) {
@@ -343,11 +338,8 @@ void GenerateLevel3() {
 			g_pGrid[row][col] = generatedTiles;
 		}
 	}
-
-
 	ChangeWallsAndHorsePos(6, 6, 7, 50);
 }
-
 // void LevelToGrid(const Blocks* levelArr, int rows, int cols)
 // {
 // 	g_Rows = rows;
