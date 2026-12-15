@@ -735,13 +735,23 @@ void DrawHay()
 		{
 			if (g_pGrid[row][col].wasVisited)
 			{
+				const bool blocksVisited{ 
+					g_pGrid[row + 1][col].wasVisited 
+					&& 
+					g_pGrid[row][col + 1].wasVisited 
+					&&
+					g_pGrid[row-1][col].wasVisited
+					&&
+					g_pGrid[row][col-1].wasVisited
+				};
+
 				if (g_pGrid[row][col].isWalkable) {
 					g_pHayArr[hayIndex] = g_pGrid[row][col].destRect;
 					++hayIndex;
 				}
-				// else {
-				// 	DrawTexture(g_DefaultThemeTexture, g_pGrid[row][col].destRect, GetBlockSourceRect(hyb));
-				// }
+				else if(!g_pGrid[row][col].isWalkable && blocksVisited) {
+			 		DrawTexture(g_DefaultThemeTexture, g_pGrid[row][col].destRect, GetBlockSourceRect(hyb));
+				}
 				
 
 
@@ -1173,7 +1183,7 @@ void AnimateHay(float elapsedSec)
 {
 	
 	float frameTime{0.09f};
-	const int hayMaxFrame{18};
+	const int hayMaxFrame{17};
 	const int grownHayFrame{14};
 
 	g_HayTime += elapsedSec;
