@@ -336,6 +336,10 @@ void GenerateLevel3() {
 				generatedTiles.hasApple = true;
 			}
 
+			if (level3Arr[row][col] == chr) {
+				generatedTiles.hasCherry = true;
+			}
+
 
 			if (GetBlockSourceRect(level3Arr[row][col]).top != 0) {
 				generatedTiles.rowAnim = 2;
@@ -753,7 +757,16 @@ void DrawHay()
 		{
 			if (g_pGrid[row][col].wasVisited)
 			{
-				const bool blocksVisited{
+				if (g_pGrid[row][col].hasApple || g_pGrid[row][col].hasCherry) {
+					continue;
+				}
+
+				
+				if (row + 1 >= g_Rows || row - 1 < 0 || col + 1 >= g_Cols || col - 1 < 0) {
+					continue;
+				}
+
+				const bool blocksVisited = {
 					g_pGrid[row + 1][col].wasVisited
 					&&
 					g_pGrid[row][col + 1].wasVisited
@@ -763,13 +776,13 @@ void DrawHay()
 					g_pGrid[row][col-1].wasVisited
 				};
 
-					if (g_pGrid[row][col].isWalkable && ( !g_pGrid[row][col].hasApple && !g_pGrid[row][col].hasCherry )) {
-						g_pHayArr[hayIndex] = g_pGrid[row][col].destRect;
-						++hayIndex;
-					}
-					else if (!g_pGrid[row][col].isWalkable && blocksVisited) {
-						DrawTexture(g_DefaultThemeTexture, g_pGrid[row][col].destRect, GetBlockSourceRect(hyb));
-					}
+				if (g_pGrid[row][col].isWalkable) {
+					g_pHayArr[hayIndex] = g_pGrid[row][col].destRect;
+					++hayIndex;
+				}
+				else if (!g_pGrid[row][col].isWalkable && blocksVisited) {
+					DrawTexture(g_DefaultThemeTexture, g_pGrid[row][col].destRect, GetBlockSourceRect(hyb));
+				}
 
 			}
 		}
