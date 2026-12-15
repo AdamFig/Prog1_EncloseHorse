@@ -9,6 +9,8 @@ using namespace BlockCodes;
 void Start()
 {
 	InitSpritesheet();
+	std::cout << "Press 'i' for game info\n\n";
+
 	UploadTexts();
 	g_TextureBlockWidth = g_DefaultThemeTexture.width / g_TextureCols;
 	g_TextureBlockHeight = g_DefaultThemeTexture.height / g_TextureRows;
@@ -74,6 +76,15 @@ void OnKeyDownEvent(SDL_Keycode key)
 // Called once when a key is released.
 void OnKeyUpEvent(SDL_Keycode key)
 {
+	if (key == SDLK_i) {
+		std::cout << "--CORE GAMEPLAY--\n";
+		std::cout << "Objective -> Place a limited number of walls on grass tiles so the horse cannot reach any outer edge of the board.";
+		std::cout << "\nMovement -> The horse moves orthogonally (up, down, left, right) and cannot cross walls or water.";
+		std::cout << "\n\n--SCORING & TILES\n";
+		std::cout << "Grass Tiles -> Each enclosed grass tile the horse can reach awards +1 point.\n";
+		std::cout << "Cherries -> Enclosing a cherry tile awards +3 bonus points.\n";
+		std::cout << "Golden Apples -> Enclosing a golden apple awards +10 bonus points.\n";
+	}
 }
 
 // Called whenever the mouse moves.
