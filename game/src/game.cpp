@@ -155,6 +155,8 @@ void Deletions()
 	DeleteText();
 	delete[] g_pHayArr;
 	g_pHayArr = nullptr;
+	delete[] g_pWallsArr;
+	g_pWallsArr = nullptr;
 }
 
 void ClearGridArray()
