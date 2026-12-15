@@ -18,6 +18,7 @@ struct Tile {
 	bool hasWall{ false };
 	bool wasVisited{false};
 	bool hasApple{false};
+	bool hasCherry{false};
 	int rowAnim{0};
 };
 
@@ -71,7 +72,9 @@ enum class Blocks {
 	intersectWater4,
 	intersectWater5,
 	intersectWater6,
-	hayBorder
+	hayBorder,
+	apple,
+	cherry
 };
 #pragma endregion
 
@@ -110,6 +113,8 @@ namespace BlockCodes // TODO: check if this naming is ok or if it still has to u
 	const Blocks iw5 = Blocks::intersectWater5;
 	const Blocks iw6 = Blocks::intersectWater6;
 	const Blocks hyb = Blocks::hayBorder;
+	const Blocks apl = Blocks::apple;
+	const Blocks chr = Blocks::cherry;
 }
 
 #pragma region myVariables
@@ -219,7 +224,7 @@ void LevelToGrid(int levelArr[]);
 void LoadLevel(int level);
 void UploadTexture(std::string& path, utils::Texture& texture);
 Rectf GetBlockSourceRect(Blocks blockType);
-void DrawEmptyBlockTexture(utils::Texture texture, Point2f position);
+void DrawEmptyBlockTexture(utils::Texture texture, Point2f position); // Not being used
 void InitGridArr();
 void DrawGrid();
 void DrawHorse();

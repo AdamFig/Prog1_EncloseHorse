@@ -291,14 +291,14 @@ void GenerateLevel3() {
 	{	//  0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  17  18  19
 		{ grd, grd, siw, grd, grd, siw, grs, grd, grd, grs, grd, grd}, // Row 0
 		{ siw, grd, grd, tl2, rew, grd, tl2, tbw, iw3, rew, grd, tew}, // Row 1
-		{ grd, siw, grd, lrw, grd, grd, bew, grd, lrw, grd, grd, bew}, // Row 2
+		{ grd, siw, grd, lrw, grd, grd, bew, grd, lrw, chr, apl, bew}, // Row 2
 		{ grd, grs, grd, bew, grd, siw, grd, grd, bew, grd, grd, grd}, // Row 3
 		{ siw, grd, grd, grd, grd, grd, grd, grs, grd, grd, tew, grd}, // Row 4
 		{ grd, grd, tl1, tw2, rew, grd, grd, tew, grd, lew, iw6, grd}, // Row 5
 		{ lew, tbw, iw1, br1, grd, grd, grd, bew, grd, grd, lrw, grd}, // Row 6
 		{ grd, grd, lrw, grs, grs, siw, grd, grd, grd, grd, bl2, rew}, // Row 7
 		{ lew, tbw, br2, grd, siw, grd, grd, tew, grd, siw, grd, grd}, // Row 8
-		{ grd, grd, grd, grd, grd, siw, grd, lrw, grs, grd, grd, grd}, // Row 9
+		{ grd, grd, apl, grd, grd, siw, grd, lrw, grs, grd, grd, grd}, // Row 9
 		{ lew, tr2, grd, lew, tr2, grs, grd, bew, grd, tew, grd, siw}, // Row 10
 		{ grd, bew, grd, grd, bew, grd, grd, grd, grd, bew, grd, grd}, // Row 11
 	};
@@ -316,7 +316,7 @@ void GenerateLevel3() {
 		{
 
 			bool isWalkable;
-			if ((level3Arr[row][col] == grd) || level3Arr[row][col] == flo || level3Arr[row][col] == grs)
+			if ((level3Arr[row][col] == grd) || level3Arr[row][col] == flo || level3Arr[row][col] == grs || level3Arr[row][col] == apl)
 			{
 				isWalkable = true;
 			}
@@ -331,9 +331,20 @@ void GenerateLevel3() {
 				isWalkable,
 			};
 
+			if (level3Arr[row][col] == apl)
+			{
+				generatedTiles.hasApple = true;
+			}
+
+
 			if (GetBlockSourceRect(level3Arr[row][col]).top != 0) {
 				generatedTiles.rowAnim = 2;
 			}
+			if ((level3Arr[row][col] == apl) || (level3Arr[row][col] == chr))
+			{
+				generatedTiles.rowAnim = 4;
+			}
+
 
 			g_pGrid[row][col] = generatedTiles;
 		}
@@ -547,6 +558,14 @@ Rectf GetBlockSourceRect(Blocks blockType)
 			col = 9;
 			row = 2;
 			break;
+		case Blocks::apple:
+			col = 15;
+			row = 4;
+			break;
+		case Blocks::cherry:
+			col = 14;
+			row = 4;
+			break;
 		default:
 			col = 0;
 			row = 0;
@@ -727,7 +746,6 @@ void DrawWalls()
 
 void DrawHay()
 {
-
 	int hayIndex{0};
 	for (int row{ 0 };row < g_Rows;++row)
 	{
@@ -735,33 +753,31 @@ void DrawHay()
 		{
 			if (g_pGrid[row][col].wasVisited)
 			{
-				const bool blocksVisited{ 
-					g_pGrid[row + 1][col].wasVisited 
-					&& 
-					g_pGrid[row][col + 1].wasVisited 
+				const bool blocksVisited{
+					g_pGrid[row + 1][col].wasVisited
+					&&
+					g_pGrid[row][col + 1].wasVisited
 					&&
 					g_pGrid[row-1][col].wasVisited
 					&&
 					g_pGrid[row][col-1].wasVisited
 				};
 
-				if (g_pGrid[row][col].isWalkable) {
-					g_pHayArr[hayIndex] = g_pGrid[row][col].destRect;
-					++hayIndex;
-				}
-				else if(!g_pGrid[row][col].isWalkable && blocksVisited) {
-			 		DrawTexture(g_DefaultThemeTexture, g_pGrid[row][col].destRect, GetBlockSourceRect(hyb));
-				}
-				
-
+					if (g_pGrid[row][col].isWalkable && ( !g_pGrid[row][col].hasApple && !g_pGrid[row][col].hasCherry )) {
+						g_pHayArr[hayIndex] = g_pGrid[row][col].destRect;
+						++hayIndex;
+					}
+					else if (!g_pGrid[row][col].isWalkable && blocksVisited) {
+						DrawTexture(g_DefaultThemeTexture, g_pGrid[row][col].destRect, GetBlockSourceRect(hyb));
+					}
 
 			}
 		}
-	}
-	g_HaySize = hayIndex;
+		g_HaySize = hayIndex;
 
-	for (int i{ 0 };i < g_HaySize;++i) {
-		DrawTexture(g_DefaultThemeTexture, g_pHayArr[i], g_HaySourceRect);
+		for (int i{ 0 };i < g_HaySize;++i) {
+			DrawTexture(g_DefaultThemeTexture, g_pHayArr[i], g_HaySourceRect);
+		}
 	}
 }
 #pragma endregion
@@ -868,8 +884,6 @@ void DrawTextAndBtns()
 
 void DrawPrevAndNext()
 {
-	
-	
 	DrawTexture(g_PrevButton.texture, g_PrevButton.position);
 	DrawTexture(g_NextButton.texture, g_NextButton.position);
 }
@@ -898,6 +912,14 @@ void UpdateScore()
 		for (int col{ 0 };col < g_Cols; ++col) {
 			if (g_pGrid[row][col].wasVisited && g_pGrid[row][col].isWalkable && !g_pGrid[row][col].hasWall) {
 				++score;
+			}
+			if (g_pGrid[row][col].hasApple)
+			{
+				score += 10;
+			}
+			if (g_pGrid[row][col].hasCherry)
+			{
+				score += 3;
 			}
 		}
 	}
@@ -1114,8 +1136,6 @@ void AnimateBlocks()
 				g_pGrid[row][col].sourceRect.top = g_pGrid[row][col].rowAnim * g_TextureBlockHeight;
 			}
 		}
-
-
 	}
 }
 
@@ -1172,16 +1192,9 @@ void DrawResultWindow()
 	const Point2f optimalScorePosition{ g_CenterPos.x - g_ResultWindowOptimalScore.width / 2, g_CenterPos.y + marginY*1.8f };
 	DrawTexture(g_ResultWindowOptimalScore, optimalScorePosition);
 
-
 }
-
-
-
-
-
 void AnimateHay(float elapsedSec)
 {
-	
 	float frameTime{0.09f};
 	const int hayMaxFrame{17};
 	const int grownHayFrame{14};
