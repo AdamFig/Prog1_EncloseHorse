@@ -171,34 +171,26 @@ void ClearGridArray()
 
 void GenerateLevel1()
 {
-	const int rows{20};
+	const int rows{13};
 	const int cols{rows};
-	g_AmtWalls = 20;
+	g_AmtWalls = 10;
 
 
 	Blocks level1Arr[rows][cols]
-	{	//  0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  17  18  19
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 0
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 1
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 2
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 3
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 4
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 5
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 6
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 7
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 8
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 9
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 10
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 11
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 12
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 13
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 14
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 15
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 16
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 17
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 18
-		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd}, // Row 19
-
+	{	//  0   1   2   3   4   5   6   7   8   9   10  11  12  
+		{grd, grd, grs, tl2, rew, grd, grs, lew, tr2, grs, lew, tr2, grs}, // Row 0
+		{tl2, rew, grd, bew, grd, flo, chr, grd, bew, grd, grd, bew, grd}, // Row 1
+		{bew, apl, grs, grd, grd, grd, grd, grd, grd, grd, grd, grs, grd}, // Row 2
+		{ grd, grd, grd, grd, tl2, rew, grd, grd, grd, lew, tr2, grd, grd }, // Row 3
+		{grd, tl2, rew, grs, bew, grd, grd, grd, grd, grd, bew, grd, grs}, // Row 4
+		{grd, bew, grd, grd, grd, grd, grd, lew, tr2, grs, grd, grd, grd}, // Row 5
+		{grd, chr, grd, grd, tew, grd, grd, grd, bew, grs, grs, chr, tew}, // Row 6
+		{tew, grd, grd, grd, bl2, rew, grd, grs, grd, grd, grd, lew, br2}, // Row 7
+		{ bl2, rew, grd, grd, grd, grd, grd, tew, grd, grd, grd, grs, grs }, // Row 8
+		{grd, grd, grd, tew, grd, grd, lew, br2, grs, grd, grd, tew, grd}, // Row 9
+		{grd, grd, grd, bl2, rew, grd, grd, grd, grd, grd, lew, br2, grd}, // Row 10
+		{grd, tew, apl, grd, grd, grd, chr, grd, tew, grd, grd, apl, tew}, // Row 11
+		{grs, bl2, rew, grs, grd, grd, grd, lew, br2, grd, grd, lew, br2}, // Row 12
 	};
 
 	g_Rows = rows;
@@ -213,8 +205,9 @@ void GenerateLevel1()
 		g_pGrid[row] = new Tile[cols]{};
 		for (int col{ 0 };col < cols; ++col)
 		{
+
 			bool isWalkable;
-			if ((level1Arr[row][col] == grd) || level1Arr[row][col] == flo || level1Arr[row][col] == grs)
+			if ((level1Arr[row][col] == grd) || level1Arr[row][col] == flo || level1Arr[row][col] == grs || level1Arr[row][col] == apl)
 			{
 				isWalkable = true;
 			}
@@ -224,15 +217,35 @@ void GenerateLevel1()
 			}
 
 			Tile generatedTiles{
-				Rectf{g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleHeight, scaleHeight },
+				Rectf{ g_GridBorder.left + col * scaleWidth, g_GridBorder.top + row * scaleHeight, scaleWidth, scaleHeight },
 				GetBlockSourceRect(level1Arr[row][col]),
 				isWalkable,
 			};
+
+			if (level1Arr[row][col] == apl)
+			{
+				generatedTiles.hasApple = true;
+			}
+
+			if (level1Arr[row][col] == chr) {
+				generatedTiles.hasCherry = true;
+			}
+
+
+			if (GetBlockSourceRect(level1Arr[row][col]).top != 0) {
+				generatedTiles.rowAnim = 2;
+			}
+			if ((level1Arr[row][col] == apl) || (level1Arr[row][col] == chr))
+			{
+				generatedTiles.rowAnim = 4;
+			}
+
+
 			g_pGrid[row][col] = generatedTiles;
 		}
 	}
 
-	ChangeWallsAndHorsePos(10, 10, g_AmtWalls, 100);
+	ChangeWallsAndHorsePos(6, 6, g_AmtWalls, 77);
 
 }
 
@@ -304,13 +317,13 @@ void GenerateLevel3() {
 	{	//  0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  17  18  19
 		{ grd, grd, siw, grd, grd, siw, grs, grd, grd, grs, grd, grd}, // Row 0
 		{ siw, grd, grd, tl2, rew, grd, tl2, tbw, iw3, rew, grd, tew}, // Row 1
-		{ grd, siw, grd, lrw, grd, grd, bew, grd, lrw, chr, apl, bew}, // Row 2
+		{ grd, siw, apl, lrw, grd, grd, bew, grd, lrw, grd, apl, bew}, // Row 2
 		{ grd, grs, grd, bew, grd, siw, grd, grd, bew, grd, grd, grd}, // Row 3
 		{ siw, grd, grd, grd, grd, grd, grd, grs, grd, grd, tew, grd}, // Row 4
 		{ grd, grd, tl1, tw2, rew, grd, grd, tew, grd, lew, iw6, grd}, // Row 5
 		{ lew, tbw, iw1, br1, grd, grd, grd, bew, grd, grd, lrw, grd}, // Row 6
 		{ grd, grd, lrw, grs, grs, siw, grd, grd, grd, grd, bl2, rew}, // Row 7
-		{ lew, tbw, br2, grd, siw, grd, grd, tew, grd, siw, grd, grd}, // Row 8
+		{ lew, tbw, br2, grd, siw, grd, grd, tew, grd, siw, apl, grd}, // Row 8
 		{ grd, grd, apl, grd, grd, siw, grd, lrw, grs, grd, grd, grd}, // Row 9
 		{ lew, tr2, grd, lew, tr2, grs, grd, bew, grd, tew, grd, siw}, // Row 10
 		{ grd, bew, grd, grd, bew, grd, grd, grd, grd, bew, grd, grd}, // Row 11
@@ -366,7 +379,7 @@ void GenerateLevel3() {
 			g_pGrid[row][col] = generatedTiles;
 		}
 	}
-	ChangeWallsAndHorsePos(6, 6, 7, 50);
+	ChangeWallsAndHorsePos(6, 6, 7, 63);
 }
 // void LevelToGrid(const Blocks* levelArr, int rows, int cols)
 // {
@@ -938,6 +951,7 @@ void UpdateScore()
 		for (int col{ 0 };col < g_Cols; ++col) {
 			if (g_pGrid[row][col].wasVisited && g_pGrid[row][col].isWalkable && !g_pGrid[row][col].hasWall) {
 				++score;
+				continue;
 			}
 			if (g_pGrid[row][col].hasApple)
 			{
