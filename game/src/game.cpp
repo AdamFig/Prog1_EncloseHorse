@@ -77,13 +77,14 @@ void OnKeyDownEvent(SDL_Keycode key)
 void OnKeyUpEvent(SDL_Keycode key)
 {
 	if (key == SDLK_i) {
-		std::cout << "--CORE GAMEPLAY--\n";
+		std::cout << "\x1b[30;46m -----CORE GAMEPLAY-----\x1b[0m\n";
 		std::cout << "Objective -> Place a limited number of walls on grass tiles so the horse cannot reach any outer edge of the board.";
 		std::cout << "\nMovement -> The horse moves orthogonally (up, down, left, right) and cannot cross walls or water.";
-		std::cout << "\n\n--SCORING & TILES\n";
-		std::cout << "Grass Tiles -> Each enclosed grass tile the horse can reach awards +1 point.\n";
-		std::cout << "Cherries -> Enclosing a cherry tile awards +3 bonus points.\n";
-		std::cout << "Golden Apples -> Enclosing a golden apple awards +10 bonus points.\n";
+		std::cout << "\n\n\x1b[30;44m-----SCORING & TILES-----\x1b[0m\n";
+		std::cout << "Grass Tiles -> Each enclosed grass tile the horse can reach awards \x1b[33;1m+1 bonus points\x1b[0m.\n";
+		std::cout << "Cherries -> Enclosing a cherry tile awards \x1b[33;1m+3 bonus points\x1b[0m.\n";
+		std::cout << "Golden Apples -> Enclosing a golden apple awards \x1b[33;1m+10 bonus points\x1b[0m.\n";
+		std::cout << "Bees -> Enclosing a bee tile\x1b[31;1m subtracts 3 points.\n";
 	}
 }
 
@@ -128,6 +129,7 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 		ClickSubmit(mousePos);
 
 		ClickPrevOrNext(mousePos);
+		ClickTitle(mousePos);
 		UpdatePath();
 
 		if (prevPath != g_IsPathFound) {
@@ -168,6 +170,75 @@ void ClearGridArray()
 	delete[] g_pGrid;
 	g_pGrid = nullptr;
 }
+void GenerateChallengeLevel()
+{
+	const int rows{22};
+	const int cols{25};
+	g_AmtWalls = 15;
+
+
+	Blocks challengeArr[rows][cols]
+	{	//   0   1   2   3   4   5   6   7   8   9   10  11   12   13   14   15   16   17   18   19,   20,  21,  22,  23,  24,  25
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 0
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 1
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 2
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 3
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 4
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 5
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 6
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 7
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 8
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 9
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 10
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 11
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 12
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 13
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 14
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 15
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 16
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 17
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 18
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 19
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 20
+		{grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd, grd }, // Row 21
+
+
+	};
+
+	g_Rows = rows;
+	g_Cols = cols;
+
+	const float tileWidth{ g_GridBorder.width / g_Cols };
+	const float tileHeight{ g_GridBorder.height / g_Cols };
+
+	g_pGrid = new Tile*[g_Rows];
+
+	for (int row{ 0 };row < rows;++row) {
+		g_pGrid[row] = new Tile[cols]{};
+		for (int col{ 0 };col < cols; ++col)
+		{
+			bool isWalkable;
+			if ((challengeArr[row][col] == grd) || challengeArr[row][col] == flo || challengeArr[row][col] == grs)
+			{
+				isWalkable = true;
+			}
+			else
+			{
+				isWalkable = false;
+			}
+
+			Tile generatedTiles{
+				Rectf{g_GridBorder.left + col * tileWidth, g_GridBorder.top + row * tileHeight, tileHeight, tileHeight },
+				GetBlockSourceRect(challengeArr[row][col]),
+				isWalkable,
+			};
+			g_pGrid[row][col] = generatedTiles;
+		}
+	}
+
+	ChangeWallsAndHorsePos(12, 11, g_AmtWalls, 100);
+
+}
 
 void GenerateLevel1()
 {
@@ -196,8 +267,8 @@ void GenerateLevel1()
 	g_Rows = rows;
 	g_Cols = cols;
 
-	const float scaleWidth{ g_GridWidth / g_Cols };
-	const float scaleHeight{ g_GridHeight / g_Cols };
+	const float scaleWidth{ g_GridBorder.width / g_Cols };
+	const float scaleHeight{ g_GridBorder.height / g_Cols };
 
 	g_pGrid = new Tile*[g_Rows];
 
@@ -273,8 +344,8 @@ void GenerateLevel2()
 	g_Rows = rows;
 	g_Cols = cols;
 
-	const float scaleWidth{ g_GridWidth / g_Cols };
-	const float scaleHeight{ g_GridHeight / g_Cols };
+	const float scaleWidth{ g_GridBorder.width / g_Cols };
+	const float scaleHeight{ g_GridBorder.height / g_Cols };
 
 
 	g_pGrid = new Tile*[g_Rows];
@@ -318,7 +389,7 @@ void GenerateLevel3() {
 		{ grd, grd, siw, grd, grd, siw, grs, grd, grd, grs, grd, grd}, // Row 0
 		{ siw, grd, grd, tl2, rew, grd, tl2, tbw, iw3, rew, grd, tew}, // Row 1
 		{ grd, siw, apl, lrw, grd, grd, bew, grd, lrw, grd, apl, bew}, // Row 2
-		{ grd, grs, grd, bew, grd, siw, grd, grd, bew, grd, grd, grd}, // Row 3
+		{ grd, grs, grd, bew, grd, siw, grd, grd, bew, bee, grd, grd}, // Row 3
 		{ siw, grd, grd, grd, grd, grd, grd, grs, grd, grd, tew, grd}, // Row 4
 		{ grd, grd, tl1, tw2, rew, grd, grd, tew, grd, lew, iw6, grd}, // Row 5
 		{ lew, tbw, iw1, br1, grd, grd, grd, bew, grd, grd, lrw, grd}, // Row 6
@@ -332,8 +403,8 @@ void GenerateLevel3() {
 	g_Rows = rows;
 	g_Cols = cols;
 
-	const float scaleWidth{ g_GridWidth / g_Cols };
-	const float scaleHeight{ g_GridHeight / g_Cols };
+	const float scaleWidth{ g_GridBorder.width / g_Cols };
+	const float scaleHeight{ g_GridBorder.height / g_Cols };
 
 	g_pGrid = new Tile * [g_Rows];
 	for (int row{ 0 };row < rows;++row) {
@@ -342,7 +413,7 @@ void GenerateLevel3() {
 		{
 
 			bool isWalkable;
-			if ((level3Arr[row][col] == grd) || level3Arr[row][col] == flo || level3Arr[row][col] == grs || level3Arr[row][col] == apl)
+			if ((level3Arr[row][col] == grd) || level3Arr[row][col] == flo || level3Arr[row][col] == grs || level3Arr[row][col] == apl || level3Arr[row][col] == bee)
 			{
 				isWalkable = true;
 			}
@@ -365,12 +436,15 @@ void GenerateLevel3() {
 			if (level3Arr[row][col] == chr) {
 				generatedTiles.hasCherry = true;
 			}
+			if (level3Arr[row][col] == bee) {
+				generatedTiles.hasBees = true;
+			}
 
 
 			if (GetBlockSourceRect(level3Arr[row][col]).top != 0) {
 				generatedTiles.rowAnim = 2;
 			}
-			if ((level3Arr[row][col] == apl) || (level3Arr[row][col] == chr))
+			if ((level3Arr[row][col] == apl) || (level3Arr[row][col] == chr || level3Arr[row][col] == bee))
 			{
 				generatedTiles.rowAnim = 4;
 			}
@@ -386,8 +460,8 @@ void GenerateLevel3() {
 // 	g_Rows = rows;
 // 	g_Cols = cols;
 //
-// 	const float scaleWidth{ g_GridWidth / g_Cols};
-// 	const float scaleHeight{ g_GridHeight / g_Cols };
+// 	const float scaleWidth{ g_GridBorder.width / g_Cols};
+// 	const float scaleHeight{ g_GridBorder.height / g_Cols };
 //
 // 	g_pGrid = new Tile*[g_Rows];
 //
@@ -424,6 +498,9 @@ void LoadLevel(int level)
 	}
 	switch (level)
 	{
+		case 0:
+			GenerateChallengeLevel();
+			break;
 		case 1:
 			GenerateLevel1();
 			break;
@@ -596,6 +673,10 @@ Rectf GetBlockSourceRect(Blocks blockType)
 			col = 14;
 			row = 4;
 			break;
+		case Blocks::bees:
+			col = 16;
+			row = 4;
+			break;
 		default:
 			col = 0;
 			row = 0;
@@ -659,7 +740,8 @@ void AddWall(float mouseX, float mouseY)
 		for (int col{ 0 };col < g_Cols;++col)
 		{
 			if (IsMouseInRect(g_pGrid[row][col].destRect, Point2f{ mouseX, mouseY })) {
-				if (!g_pGrid[row][col].isWalkable) {
+				bool hasSpecialTile{g_pGrid[row][col].hasApple || g_pGrid[row][col].hasCherry || g_pGrid[row][col].hasBees};
+				if (!g_pGrid[row][col].isWalkable || hasSpecialTile) {
 					break;
 				}
 				rowIndex = row;
@@ -765,8 +847,8 @@ void DrawWalls()
 			continue;
 		}
 		Rectf destRect{ g_pGrid[rowIndex][colIndex].destRect };
-		destRect.top -= g_TextureBlockHeight;
-		destRect.height += g_TextureBlockHeight;
+		destRect.top -= destRect.height * 0.5f;
+		destRect.height *= 1.5f;
 
 		if (g_pGrid[rowIndex][colIndex].hasWall) {
 			DrawTexture(g_DefaultThemeTexture, destRect, wallSourceRect);
@@ -783,7 +865,9 @@ void DrawHay()
 		{
 			if (g_pGrid[row][col].wasVisited)
 			{
-				if (g_pGrid[row][col].hasApple || g_pGrid[row][col].hasCherry) {
+				bool hasSpecialTile{g_pGrid[row][col].hasApple || g_pGrid[row][col].hasCherry || g_pGrid[row][col].hasBees};
+
+				if (hasSpecialTile) {
 					continue;
 				}
 
@@ -812,13 +896,14 @@ void DrawHay()
 
 			}
 		}
-		g_HaySize = hayIndex;
-
-		for (int i{ 0 };i < g_HaySize;++i) {
-			DrawTexture(g_DefaultThemeTexture, g_pHayArr[i], g_HaySourceRect);
-		}
+	}
+	g_HaySize = hayIndex;
+	for (int i{ 0 };i < g_HaySize;++i)
+	{
+		DrawTexture(g_DefaultThemeTexture, g_pHayArr[i], g_HaySourceRect);
 	}
 }
+
 #pragma endregion
 
 #pragma region AnimationFunctions
@@ -915,6 +1000,8 @@ void DrawTextAndBtns()
 		g_ResetButton
 	);
 
+	DrawTexture(g_TitleText.texture, g_TitleText.position);
+
 	DrawScore();
 
 	DrawWallsText();
@@ -949,21 +1036,25 @@ void UpdateScore()
 	int score{0};
 	for (int row{ 0 };row < g_Rows; ++row) {
 		for (int col{ 0 };col < g_Cols; ++col) {
-			if (g_pGrid[row][col].wasVisited && g_pGrid[row][col].isWalkable && !g_pGrid[row][col].hasWall) {
+			if (g_pGrid[row][col].wasVisited && g_pGrid[row][col].isWalkable && !g_pGrid[row][col].hasWall)
+			{
 				++score;
 				continue;
-			}
-			if (g_pGrid[row][col].hasApple)
-			{
-				score += 10;
-			}
-			if (g_pGrid[row][col].hasCherry)
-			{
-				score += 3;
+				if (g_pGrid[row][col].hasApple)
+				{
+					score += 10;
+				}
+				if (g_pGrid[row][col].hasCherry)
+				{
+					score += 3;
+				}
+				if (g_pGrid[row][col].hasBees)
+				{
+					score -= 5;
+				}
 			}
 		}
 	}
-	
 	g_Score = score;
 }
 
@@ -975,12 +1066,14 @@ void UploadTexts()
 	const int defaultFontSize{18};
 	const int defaultSmallFontSize{16};
 	const int scoreFontSize{30};
+	const int titleFontSize{30};
 
 	UploadText("Submit", defaultFontSize,g_SubmitButton.texture, black);
 	UploadText("Reset", defaultFontSize, g_ResetButton.texture, black);
 	UploadText("Score: 0", defaultFontSize, g_ScoreTextTexture, white);
 	UploadText("Walls: " + std::to_string(0) + "/" + std::to_string(g_AmtWalls), 18, g_WallsTextTexture, white);
 	UploadText("< Prev", defaultSmallFontSize, g_PrevButton.texture, gray);
+	UploadText("enclose.horse", titleFontSize, g_TitleText.texture, white);
 	UploadText("Next >", defaultSmallFontSize, g_NextButton.texture, gray);
 	UploadText("YOUR SCORE", scoreFontSize, g_ResultWindowYourScoreText, black);
 	UploadText("0", scoreFontSize, g_ResultWindowScoreText, black);
@@ -993,8 +1086,9 @@ void UploadTexts()
 	const float marginY{ 30.f };
 	const float marginX{ 40.f };
 	g_PrevButton.position = Point2f{ g_GridBorder.left,g_GridBorder.top - marginY };
+	g_TitleText.position = Point2f{(g_GridBorder.left + g_GridBorder.width)/2 ,g_GridBorder.top - 2*marginY};
 	g_NextButton.position = Point2f{ g_GridBorder.left + g_GridBorder.width - marginX,g_GridBorder.top - marginY };
-
+	g_TitleText.position = Point2f{g_GridBorder.left + g_GridBorder.width / 2.f - g_TitleText.texture.width / 2.f, g_GridBorder.top - g_TitleText.texture.height - marginY};
 }
 
 void UploadText(std::string text, int fontSize, utils::Texture& texture, Color4f textColor)
@@ -1044,6 +1138,7 @@ void DeleteText()
 	DeleteTexture(g_ScoreTextTexture);
 	DeleteTexture(g_WallsTextTexture);
 	DeleteTexture(g_PrevButton.texture);
+	DeleteTexture(g_TitleText.texture);
 	DeleteTexture(g_NextButton.texture);
 	DeleteTexture(g_ResultWindowYourScoreText);
 	DeleteTexture(g_ResultWindowScoreText);
@@ -1074,7 +1169,14 @@ void ClickPrevOrNext(Point2f mousePos)
 
 }
 
-
+void ClickTitle(Point2f mousePos)
+{
+	const Rectf titleRect{ g_TitleText.position.x,g_TitleText.position.y, g_TitleText.texture.width, g_TitleText.texture.height };
+	if (IsMouseInRect(titleRect,mousePos)) {
+		g_Level = 0;
+		LoadLevel(g_Level);
+	}
+}
 
 void ClickReset(Point2f mousePos)
 {

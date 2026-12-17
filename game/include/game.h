@@ -5,8 +5,8 @@
 #pragma region gameInformation
 
 std::string g_WindowTitle{ "DAE11 Volodymyr Kucherenko, Adam Figlewicz - Enclose Horse" };
-float g_WindowWidth{ 1000.f };
-float g_WindowHeight{ 1000.f };
+float g_WindowWidth{ 720.f };
+float g_WindowHeight{ 720.f };
 
 #pragma endregion gameInformation
 
@@ -19,6 +19,7 @@ struct Tile {
 	bool wasVisited{false};
 	bool hasApple{false};
 	bool hasCherry{false};
+	bool hasBees{false};
 	int rowAnim{0};
 };
 
@@ -74,11 +75,12 @@ enum class Blocks {
 	intersectWater6,
 	hayBorder,
 	apple,
-	cherry
+	cherry,
+	bees
 };
 #pragma endregion
 
-namespace BlockCodes // TODO: check if this naming is ok or if it still has to use the g_, and how to make it so we don't need to use g_ prefix.
+namespace BlockCodes
 {
 	const Blocks grd = Blocks::ground;
 	const Blocks grs = Blocks::grass;
@@ -115,6 +117,7 @@ namespace BlockCodes // TODO: check if this naming is ok or if it still has to u
 	const Blocks hyb = Blocks::hayBorder;
 	const Blocks apl = Blocks::apple;
 	const Blocks chr = Blocks::cherry;
+	const Blocks bee = Blocks::bees;
 }
 
 #pragma region myVariables
@@ -122,17 +125,15 @@ namespace BlockCodes // TODO: check if this naming is ok or if it still has to u
 #pragma region Grid
 const Point2f g_CenterPos{g_WindowWidth/2,g_WindowHeight/2};
 const Color4f g_BorderColor{ 1.f, 1.f, 1.f, 0.1f };
-float g_GridWidth{ g_WindowWidth / 1.5f };
-float g_GridHeight{ g_WindowHeight / 1.5f };
-Rectf g_GridBorder
-{
-	g_CenterPos.x - g_GridWidth / 2,
-	g_CenterPos.y - g_GridHeight / 2,
-	g_GridWidth,
-	g_GridHeight
-};
 int g_Rows{};
 int g_Cols{};
+Rectf g_GridBorder
+{
+	g_CenterPos.x - g_WindowHeight / 3.f,
+	g_CenterPos.y - g_WindowHeight / 3.f,
+	g_WindowWidth / 1.5f,
+	g_WindowHeight / 1.5f
+};
 Tile** g_pGrid{nullptr};
 #pragma endregion
 
@@ -184,6 +185,7 @@ utils::Texture g_WallsTextTexture{};
 Button g_SubmitButton{};
 Button g_ResetButton{};
 Button  g_PrevButton{};
+Button g_TitleText{};
 Button g_NextButton{};
 #pragma endregion
 
@@ -217,7 +219,7 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 void InitSpritesheet();
 void Deletions();
 void ClearGridArray();
-void GenerateLevel1();
+void GenerateChallengeLevel();
 void GenerateLevel2();
 void GenerateLevel3();
 void LevelToGrid(int levelArr[]);
@@ -247,6 +249,7 @@ void DrawWallsText();
 int CountWalls();
 void DeleteText();
 void ClickPrevOrNext(Point2f mousePos);
+void ClickTitle(Point2f mousePos);
 
 void UpdateScore();
 void UploadTexts();
