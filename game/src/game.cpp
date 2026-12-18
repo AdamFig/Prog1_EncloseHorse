@@ -389,7 +389,7 @@ void GenerateLevel3() {
 		{ grd, grd, siw, grd, grd, siw, grs, grd, grd, grs, grd, grd}, // Row 0
 		{ siw, grd, grd, tl2, rew, grd, tl2, tbw, iw3, rew, grd, tew}, // Row 1
 		{ grd, siw, apl, lrw, grd, grd, bew, grd, lrw, grd, apl, bew}, // Row 2
-		{ grd, grs, grd, bew, grd, siw, grd, grd, bew, bee, grd, grd}, // Row 3
+		{ grd, grs, grd, bew, grd, siw, grd, grd, bew, grd, grd, grd}, // Row 3
 		{ siw, grd, grd, grd, grd, grd, grd, grs, grd, grd, tew, grd}, // Row 4
 		{ grd, grd, tl1, tw2, rew, grd, grd, tew, grd, lew, iw6, grd}, // Row 5
 		{ lew, tbw, iw1, br1, grd, grd, grd, bew, grd, grd, lrw, grd}, // Row 6
@@ -970,6 +970,7 @@ void DrawButton(Button& button)
 void DrawScore()
 {
 	const Color4f textColor{1.f,1.f,1.f,1.f};
+	DeleteTexture(g_ScoreTextTexture);
 	UploadText("Score: " + std::to_string(g_Score), 18, g_ScoreTextTexture, textColor);
 
 	const Point2f position{ g_GridBorder.left+ g_GridBorder.width, g_GridBorder.top+ g_GridBorder.height + 20.f};
@@ -1040,18 +1041,18 @@ void UpdateScore()
 			{
 				++score;
 				continue;
-				if (g_pGrid[row][col].hasApple)
-				{
-					score += 10;
-				}
-				if (g_pGrid[row][col].hasCherry)
-				{
-					score += 3;
-				}
-				if (g_pGrid[row][col].hasBees)
-				{
-					score -= 5;
-				}
+			}
+			if (g_pGrid[row][col].hasApple)
+			{
+				score += 10;
+			}
+			if (g_pGrid[row][col].hasCherry)
+			{
+				score += 3;
+			}
+			if (g_pGrid[row][col].hasBees)
+			{
+				score -= 5;
 			}
 		}
 	}
@@ -1125,6 +1126,7 @@ void DrawWallsText()
 {
 	const Color4f textColor{ 1.f,1.f,1.f,1.f };
 	const std::string text{"Walls: " + std::to_string(CountWalls()) + "/" + std::to_string(g_AmtWalls)};
+	DeleteTexture(g_WallsTextTexture);
 	UploadText(text, 18, g_WallsTextTexture, textColor);
 
 	const Point2f position{ g_GridBorder.left, g_GridBorder.top + g_GridBorder.height + 20.f };
